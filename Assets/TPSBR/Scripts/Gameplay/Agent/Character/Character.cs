@@ -1,7 +1,10 @@
 namespace TPSBR
 {
 	using System;
+	using System.Collections.Generic;
 	using UnityEngine;
+	using UnityEngine.InputSystem;
+	using UnityEngine.Rendering;
 	using UnityEngine.Profiling;
 	using Fusion.Addons.AnimationController;
 	using Fusion.Addons.KCC;
@@ -58,6 +61,24 @@ namespace TPSBR
 		private CharacterView _thirdPersonView;
 		[SerializeField]
 		private float _cameraChangeDuration = 0.3f;
+
+		[Header("First Person (FPS)")]
+		[SerializeField]
+		private bool    _firstPerson = true;
+		[SerializeField]
+		private Vector3 _firstPersonEyeOffset = new Vector3(0f, 0.04f, 0.15f);
+
+		public bool IsFirstPerson
+		{
+			get => _firstPerson;
+			set
+			{
+				_firstPerson = value;
+				RefreshFirstPersonRenderers();
+			}
+		}
+
+		private List<Renderer> _headRenderers;
 
 		[Header("Aim")]
 		[SerializeField]
@@ -157,6 +178,8 @@ namespace TPSBR
 
 			_fireTransformSampler.Clear();
 			_cameraTransformSampler.Clear();
+
+			RefreshFirstPersonRenderers();
 		}
 
 		public void OnFixedUpdate()
@@ -228,6 +251,13 @@ namespace TPSBR
 			if (_agent.IsObserved == false)
 				return;
 
+#if ENABLE_INPUT_SYSTEM
+			if (_agent.HasInputAuthority == true && Keyboard.current != null && Keyboard.current.vKey.wasPressedThisFrame)
+			{
+				IsFirstPerson = !IsFirstPerson;
+			}
+#endif
+
 			float aimFOV = _aimFOV;
 			if (_agent.Weapons.CurrentWeapon != null && _agent.Weapons.CurrentWeapon.AimFOV > 1.0f)
 			{
@@ -237,7 +267,13 @@ namespace TPSBR
 			_targetFOV = _characterController.Data.Aim == true ? aimFOV : _defaultFOV;
 			_camera.Camera.fieldOfView = Mathf.Lerp(_camera.Camera.fieldOfView, _targetFOV, _fovChangeSpeed * Time.deltaTime);
 
-			if (_previousCameraState != _currentCameraState || _previousLeftSide != _currentLeftSide)
+			if (_firstPerson == true && _thirdPersonView.CameraTransformHead != null)
+			{
+				var cameraTransform = GetCameraTransform(_currentCameraState, _currentLeftSide);
+				_camera.transform.position = cameraTransform.Position;
+				_camera.transform.rotation = cameraTransform.Rotation;
+			}
+			else if (_previousCameraState != _currentCameraState || _previousLeftSide != _currentLeftSide)
 			{
 				_cameraChangeTime += Time.deltaTime;
 
@@ -246,10 +282,7 @@ namespace TPSBR
 					_previousCameraState = _currentCameraState;
 					_previousLeftSide = _currentLeftSide;
 				}
-			}
 
-			if (_previousCameraState != _currentCameraState || _previousLeftSide != _currentLeftSide)
-			{
 				var previousCameraTransform = GetCameraTransform(_previousCameraState, _previousLeftSide);
 				var currentCameraTransform = GetCameraTransform(_currentCameraState, _currentLeftSide);
 
@@ -327,6 +360,13 @@ namespace TPSBR
 
 		private TransformData GetCameraTransform(ECameraState cameraState, bool leftSide)
 		{
+			if (_firstPerson == true && _thirdPersonView.CameraTransformHead != null)
+			{
+				Quaternion lookRot = _thirdPersonView.CameraHandle != null ? _thirdPersonView.CameraHandle.rotation : transform.rotation;
+				Vector3 eyePos = _thirdPersonView.CameraTransformHead.position + lookRot * _firstPersonEyeOffset;
+				return new TransformData(eyePos, Vector3.zero, lookRot);
+			}
+
 			Transform cameraTransform = null;
 
 			switch (cameraState)
@@ -354,6 +394,33 @@ namespace TPSBR
 			transformData.LocalPosition = transformData.Position - transform.TransformPoint(MultiplyVector(transform.InverseTransformPoint(cameraTransform.parent.position), -1.0f, 1.0f, 1.0f));
 
 			return transformData;
+		}
+
+		private void RefreshFirstPersonRenderers()
+		{
+			if (_agent == null || _agent.HasInputAuthority == false)
+				return;
+
+			if (_headRenderers == null)
+			{
+				_headRenderers = new List<Renderer>();
+				foreach (var r in GetComponentsInChildren<Renderer>(true))
+				{
+					string lower = r.name.ToLower();
+					if (lower.Contains("head") || lower.Contains("hat") || lower.Contains("helmet") || lower.Contains("hair") || lower.Contains("mask") || lower.Contains("glasses") || lower.Contains("screw"))
+					{
+						_headRenderers.Add(r);
+					}
+				}
+			}
+
+			foreach (var r in _headRenderers)
+			{
+				if (r != null)
+				{
+					r.shadowCastingMode = _firstPerson ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
+				}
+			}
 		}
 
 		private float GetDispersionMultiplier()
