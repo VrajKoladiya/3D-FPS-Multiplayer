@@ -16,6 +16,24 @@ namespace TPSBR.UI
 		[SerializeField]
 		private Transform       _spectatorGroup;
 
+		// PUBLIC METHODS
+
+		public void NextSpectatorTarget()
+		{
+			if (Context != null && Context.GameplayMode != null)
+			{
+				Context.GameplayMode.ChangeSpectatorTarget(true);
+			}
+		}
+
+		public void PreviousSpectatorTarget()
+		{
+			if (Context != null && Context.GameplayMode != null)
+			{
+				Context.GameplayMode.ChangeSpectatorTarget(false);
+			}
+		}
+
 		// UIView INTERAFCE
 
 		protected override void OnOpen()
@@ -52,13 +70,22 @@ namespace TPSBR.UI
 				_respawnGroup.SetActive(false);
 				_spectatorGroup.SetActive(true);
 
-				if (Keyboard.current.xKey.wasPressedThisFrame == true)
+				if (Keyboard.current != null)
 				{
-					Context.GameplayMode.ChangeSpectatorTarget(true);
+					if (Keyboard.current.xKey.wasPressedThisFrame == true)
+					{
+						Context.GameplayMode.ChangeSpectatorTarget(true);
+					}
+					else if (Keyboard.current.zKey.wasPressedThisFrame == true)
+					{
+						Context.GameplayMode.ChangeSpectatorTarget(false);
+					}
 				}
-				else if (Keyboard.current.zKey.wasPressedThisFrame == true)
+
+				if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame == true)
 				{
-					Context.GameplayMode.ChangeSpectatorTarget(false);
+					Vector2 touchPos = Touchscreen.current.primaryTouch.position.ReadValue();
+					Context.GameplayMode.ChangeSpectatorTarget(touchPos.x > Screen.width * 0.5f);
 				}
 			}
 		}

@@ -785,6 +785,9 @@ namespace TPSBR
 
 		private void UpdatePeerSwitch(GamePeer[] peers)
 		{
+			if (Keyboard.current == null)
+				return;
+
 			int  newID      = -1;
 			bool showOthers = false;
 

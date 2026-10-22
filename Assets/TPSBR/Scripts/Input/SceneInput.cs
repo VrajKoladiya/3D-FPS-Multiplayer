@@ -82,7 +82,7 @@ namespace TPSBR
 
 			if (Context.HasInput == true || Scene is Menu)
 			{
-				if (Keyboard.current.escapeKey.wasPressedThisFrame == true)
+				if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame == true)
 				{
 					BackAction();
 				}
@@ -90,9 +90,12 @@ namespace TPSBR
 
 			if (Context.HasInput == true)
 			{
-				bool toggleCursor = Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.numpadEnterKey.wasPressedThisFrame;
+				bool toggleCursor = Keyboard.current != null && (Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.numpadEnterKey.wasPressedThisFrame);
 #if !UNITY_EDITOR
-				toggleCursor &= Keyboard.current.leftCtrlKey.isPressed;
+				if (Keyboard.current != null)
+				{
+					toggleCursor &= Keyboard.current.leftCtrlKey.isPressed;
+				}
 #endif
 				if (toggleCursor == true)
 				{
@@ -137,7 +140,9 @@ namespace TPSBR
 			if (Context != null && Context.HasInput == false)
 				return;
 
-			if (IsCursorVisible == true)
+			bool isMobileOrSimulated = Application.isMobilePlatform == true || (Context != null && Context.Settings != null && Context.Settings.SimulateMobileInput == true);
+
+			if (IsCursorVisible == true || isMobileOrSimulated == true)
 			{
 				Cursor.lockState = CursorLockMode.None;
 				Cursor.visible   = true;

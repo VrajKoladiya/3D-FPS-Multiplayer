@@ -61,7 +61,7 @@ namespace TPSBR
 			_status.text = Global.Networking.Status;
 			_statusDescription.text = Global.Networking.StatusDescription;
 
-			if (Keyboard.current.escapeKey.wasPressedThisFrame == true)
+			if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame == true)
 			{
 				_dialog.Open_Internal();
 

@@ -116,6 +116,41 @@ namespace TPSBR.UI
 		protected void Awake()
 		{
 			_grenadeColor = _grenades[0].color;
+
+			SetupThumbnailClick(_unarmedThumbnail, 1);
+			SetupThumbnailClick(_secondaryThumbnail, 2);
+			SetupThumbnailClick(_primaryThumbnail, 3);
+			SetupThumbnailClick(_grenadesThumbnail, 254);
+		}
+
+		private void SetupThumbnailClick(CanvasGroup thumbnail, byte weaponInput)
+		{
+			if (thumbnail == null)
+				return;
+
+			var btn = thumbnail.GetComponent<UnityEngine.UI.Button>();
+			if (btn == null)
+			{
+				btn = thumbnail.gameObject.AddComponent<UnityEngine.UI.Button>();
+				btn.transition = UnityEngine.UI.Selectable.Transition.None;
+			}
+
+			btn.onClick.RemoveAllListeners();
+			btn.onClick.AddListener(() =>
+			{
+				var mobileInput = Object.FindFirstObjectByType<UIMobileInputView>();
+				if (mobileInput != null)
+				{
+					if (weaponInput == 254)
+					{
+						mobileInput.RequestCycleGrenades();
+					}
+					else
+					{
+						mobileInput.RequestWeaponSwitch(weaponInput);
+					}
+				}
+			});
 		}
 
 		// PRIVATE METHODS

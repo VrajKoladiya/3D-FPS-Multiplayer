@@ -15,9 +15,20 @@ namespace TPSBR.UI
 		private float       _fadeSpeed = 5f;
 
 		private UIScoreboard _board;
-		private float _targetAlpha;
+		private float        _targetAlpha;
+		private bool         _mobileScoreboardActive;
 
 		// PUBLIC METHODS
+
+		public void ToggleMobileScoreboard()
+		{
+			_mobileScoreboardActive = !_mobileScoreboardActive;
+		}
+
+		public void SetMobileScoreboard(bool active)
+		{
+			_mobileScoreboardActive = active;
+		}
 
 		public void Show()
 		{
@@ -61,7 +72,9 @@ namespace TPSBR.UI
 		{
 			base.OnTick();
 
-			if (Keyboard.current.tabKey.isPressed == true && IsTopView(true) == true)
+			bool isKeyboardPressed = Keyboard.current != null && Keyboard.current.tabKey.isPressed == true && IsTopView(true) == true;
+
+			if (isKeyboardPressed == true || _mobileScoreboardActive == true)
 			{
 				Show();
 			}
