@@ -99,7 +99,7 @@ Shader "TPSBR/UI/CircleMask"
                         float cutoutDistance = distance(IN.texcoord, _CutoutCenter);
                         if (cutoutDistance > _CutoutRadius)
                         {
-                            return (0, 0, 0, 0);
+                            return fixed4(0, 0, 0, 0);
                         }
                     }
 
@@ -114,7 +114,7 @@ Shader "TPSBR/UI/CircleMask"
                         return _OutlineColor;
                     }
 
-                    return (0, 0, 0, 0);
+                    return fixed4(0, 0, 0, 0);
                 }
             ENDCG
             }

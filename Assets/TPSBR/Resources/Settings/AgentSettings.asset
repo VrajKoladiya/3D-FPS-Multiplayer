@@ -34,3 +34,22 @@ MonoBehaviour:
     _agentPrefab:
       RawGuidValue: b9f04dd6fe389b04b8d0b0bfed89e770
     _menuAgentPrefab: {fileID: 2529299778790674133, guid: 4e02b22e9ad831646a16d09da1821534, type: 3}
+  - _id: Agent.Vanguard
+    _displayName: Vanguard
+    _description: Commander of the Frontline Tactical Strike Unit. Heavily armored
+      in state-of-the-art ballistic composite plates and equipped with tactical recon
+      optics, Vanguard excels in breaching enemy fortifications and holding the line
+      under relentless fire.
+    _icon: {fileID: 21300000, guid: f1b8a53018294a5e93c126d4a0b27e11, type: 3}
+    _agentPrefab:
+      RawGuidValue: a1b2c3d4e5f60718293a4b5c6d7e8f90
+    _menuAgentPrefab: {fileID: 8918218498674117613, guid: c7a52140187449a0b819e6d0a7f14b33, type: 3}
+  - _id: Agent.Specter
+    _displayName: Specter
+    _description: An enigmatic black-ops cyber operative specialized in long-range
+      elimination and silent reconnaissance. Integrated with full-spectrum synthetic
+      neuro-implants, Specter moves like a phantom across the combat zone.
+    _icon: {fileID: 21300000, guid: e4c92b8027154d89a74281f6c3d98a22, type: 3}
+    _agentPrefab:
+      RawGuidValue: d4e5f60718293a4b5c6d7e8f90a1b2c3
+    _menuAgentPrefab: {fileID: 8624728871365813757, guid: b3e819a029384cf281a7d4e5f6029c44, type: 3}

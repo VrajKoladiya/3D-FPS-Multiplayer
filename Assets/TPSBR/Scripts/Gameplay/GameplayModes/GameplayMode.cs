@@ -587,31 +587,31 @@ namespace TPSBR
 		// RPCs
 
 		[Rpc(RpcSources.StateAuthority, RpcTargets.All, Channel = RpcChannel.Reliable)]
-		private void RPC_AgentDeath(KillData killData)
+		public void RPC_AgentDeath(KillData killData)
 		{
 			OnAgentDeath?.Invoke(killData);
 		}
 
 		[Rpc(RpcSources.StateAuthority, RpcTargets.All, Channel = RpcChannel.Reliable)]
-		private void RPC_PlayerEliminated(PlayerRef playerRef)
+		public void RPC_PlayerEliminated(PlayerRef playerRef)
 		{
 			OnPlayerEliminated?.Invoke(playerRef);
 		}
 
 		[Rpc(RpcSources.StateAuthority, RpcTargets.All, Channel = RpcChannel.Reliable)]
-		private void RPC_PlayerJoinedGame(PlayerRef playerRef)
+		public void RPC_PlayerJoinedGame(PlayerRef playerRef)
 		{
 			OnPlayerJoinedGame?.Invoke(playerRef);
 		}
 
 		[Rpc(RpcSources.StateAuthority, RpcTargets.All, Channel = RpcChannel.Reliable)]
-		private void RPC_PlayerLeftGame(PlayerRef playerRef, string nickname)
+		public void RPC_PlayerLeftGame(PlayerRef playerRef, string nickname)
 		{
 			OnPlayerLeftGame?.Invoke(nickname);
 		}
 
 		[Rpc(RpcSources.StateAuthority, RpcTargets.Proxies, Channel = RpcChannel.Reliable)]
-		private void RPC_StopGame()
+		public void RPC_StopGame()
 		{
 			Global.Networking.StopGame(Networking.STATUS_SERVER_CLOSED);
 		}

@@ -61,7 +61,8 @@ namespace TPSBR.UI
 			if (statistics.IsEliminated == false)
 			{
 				_respawnGroup.SetActive(true);
-				_respawnTime.text = $"{statistics.RespawnTimer.RemainingTime(Context.Runner):F1} s";
+				float? remaining = statistics.RespawnTimer.RemainingTime(Context.Runner);
+				_respawnTime.text = remaining.HasValue ? $"{remaining.Value:F1} s" : "Ready";
 
 				_spectatorGroup.SetActive(false);
 			}

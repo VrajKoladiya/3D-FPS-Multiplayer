@@ -57,8 +57,11 @@ namespace TPSBR
 
 			var agentSetup = Global.Settings.Agent.GetAgentSetup(agentID);
 
-			if (agentSetup == null)
+			if (agentSetup == null || agentSetup.MenuAgentPrefab == null)
+			{
+				Debug.LogWarning($"[PlayerPreview] Agent setup or MenuAgentPrefab missing for '{agentID}'");
 				return;
+			}
 
 			_agentInstance = Instantiate(agentSetup.MenuAgentPrefab, _agentParent);
 			_agentID = agentID;

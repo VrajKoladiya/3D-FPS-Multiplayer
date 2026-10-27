@@ -79,6 +79,11 @@ namespace TPSBR
 			SceneRef sceneRef = default;
 
 			int sceneIndex = SceneUtility.GetBuildIndexByScenePath(request.ScenePath);
+			if (sceneIndex < 0)
+			{
+				sceneIndex = SceneUtility.GetBuildIndexByScenePath($"Assets/{request.ScenePath}.unity");
+			}
+
 			if (sceneIndex >= 0)
 			{
 				sceneRef = SceneRef.FromIndex(sceneIndex);

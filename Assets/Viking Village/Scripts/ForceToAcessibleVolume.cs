@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Collections;
 
 public class ForceToAcessibleVolume : MonoBehaviour {
@@ -14,7 +14,7 @@ public class ForceToAcessibleVolume : MonoBehaviour {
 	private Vector3 previousPosition;
 
 	private bool outsideVolume = false;
-	private new Rigidbody rigidbody;
+	private Rigidbody rigidbody;
 	
 	void Start()
 	{

@@ -203,7 +203,8 @@ namespace TPSBR.UI
 
 			if (_root != null && _root.CanvasGroup != null)
 			{
-				bool isObservingLocal = Context.LocalPlayerRef == Context.ObservedPlayerRef && Context.LocalPlayerRef.IsRealPlayer == true;
+				bool hasAliveAgent = Context != null && Context.ObservedAgent != null && Context.ObservedAgent.Health != null && Context.ObservedAgent.Health.IsAlive;
+				bool isObservingLocal = Context != null && Context.LocalPlayerRef == Context.ObservedPlayerRef && Context.LocalPlayerRef.IsRealPlayer == true && hasAliveAgent;
 				if (_root.CanvasGroup.IsActive() == false && isObservingLocal == true)
 				{
 					ToggleState(true);
@@ -347,7 +348,10 @@ namespace TPSBR.UI
 
 		private void ProcessMouse()
 		{
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE
+			if (Cursor.lockState == CursorLockMode.Locked)
+				return;
+
 			Mouse mouse = Mouse.current;
 			if (mouse == null)
 				return;

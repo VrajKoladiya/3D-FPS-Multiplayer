@@ -268,7 +268,7 @@ namespace TPSBR
 		}
 
 		[Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority, Channel = RpcChannel.Reliable)]
-		private void RPC_SendPlayerData(string userID, string nickname, NetworkPrefabRef agentPrefab)
+		public void RPC_SendPlayerData(string userID, string nickname, NetworkPrefabRef agentPrefab)
 		{
 			#if UNITY_EDITOR
 			nickname += $" {Object.InputAuthority}";
@@ -289,7 +289,7 @@ namespace TPSBR
 		}
 
 		[Rpc(RpcSources.StateAuthority | RpcSources.InputAuthority, RpcTargets.StateAuthority | RpcTargets.InputAuthority, Channel = RpcChannel.Reliable)]
-		private void RPC_SetObservedPlayer(PlayerRef player)
+		public void RPC_SetObservedPlayer(PlayerRef player)
 		{
 			_observePlayer = player;
 		}

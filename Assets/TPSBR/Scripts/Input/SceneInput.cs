@@ -90,6 +90,15 @@ namespace TPSBR
 
 			if (Context.HasInput == true)
 			{
+#if UNITY_STANDALONE || UNITY_EDITOR
+				if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame == true && IsCursorVisible == true)
+				{
+					if (UnityEngine.EventSystems.EventSystem.current == null || !UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject())
+					{
+						RequestCursorVisibility(false, ECursorStateSource.Agent);
+					}
+				}
+#endif
 				bool toggleCursor = Keyboard.current != null && (Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.numpadEnterKey.wasPressedThisFrame);
 #if !UNITY_EDITOR
 				if (Keyboard.current != null)
@@ -140,9 +149,9 @@ namespace TPSBR
 			if (Context != null && Context.HasInput == false)
 				return;
 
-			bool isMobileOrSimulated = Application.isMobilePlatform == true || (Context != null && Context.Settings != null && Context.Settings.SimulateMobileInput == true);
+			bool isMobileDevice = Application.isMobilePlatform;
 
-			if (IsCursorVisible == true || isMobileOrSimulated == true)
+			if (IsCursorVisible == true || isMobileDevice == true)
 			{
 				Cursor.lockState = CursorLockMode.None;
 				Cursor.visible   = true;

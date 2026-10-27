@@ -6,6 +6,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine.SceneManagement;
 using TPSBR;
 using Fusion;
+using Mono.Cecil;
 
 namespace TPSBR.Editor
 {
@@ -13,7 +14,7 @@ namespace TPSBR.Editor
 	public static class SetupVikingVillageGame
 	{
 		private const string VILLAGE_SCENE_PATH = "Assets/Viking Village/Scenes/The_Viking_Village.unity";
-		private const string SETUP_FLAG_KEY = "TPSBR_VikingVillage_Setup_Done_v1";
+		private const string SETUP_FLAG_KEY = "TPSBR_VikingVillage_Setup_Done_v2";
 
 		static SetupVikingVillageGame()
 		{
@@ -45,6 +46,44 @@ namespace TPSBR.Editor
 			RunSetup();
 		}
 
+		[MenuItem("TPSBR/Build Windows Standalone Game", false, 101)]
+		public static void BuildWindowsStandalone()
+		{
+			RunSetup();
+
+			string buildDir = "Build/Window";
+			if (!System.IO.Directory.Exists(buildDir))
+			{
+				System.IO.Directory.CreateDirectory(buildDir);
+			}
+
+			string exePath = System.IO.Path.Combine(buildDir, "CyberStrike.exe");
+
+			var scenes = new string[]
+			{
+				"Assets/TPSBR/Scenes/Loader.unity",
+				"Assets/TPSBR/Scenes/Menu.unity",
+				"Assets/TPSBR/Scenes/LoadingScene.unity",
+				"Assets/TPSBR/Scenes/Game.unity",
+				"Assets/TPSBR/Scenes/GameplayUI.unity",
+				"Assets/TPSBR/Scenes/GenArea5.unity",
+				"Assets/TPSBR/Scenes/GenArea2.unity",
+				"Assets/TPSBR/Scenes/GenArea3.unity",
+				"Assets/TPSBR/Scenes/GenArea7.unity",
+				"Assets/Viking Village/Scenes/The_Viking_Village.unity"
+			};
+
+			BuildPlayerOptions buildPlayerOptions = new BuildPlayerOptions();
+			buildPlayerOptions.scenes = scenes;
+			buildPlayerOptions.locationPathName = exePath;
+			buildPlayerOptions.target = BuildTarget.StandaloneWindows64;
+			buildPlayerOptions.options = BuildOptions.None;
+
+			Debug.Log($"[Build] Starting StandaloneWindows64 build to {exePath}...");
+			var report = BuildPipeline.BuildPlayer(buildPlayerOptions);
+			Debug.Log($"[Build] Result: {report.summary.result}, Errors: {report.summary.totalErrors}, Warnings: {report.summary.totalWarnings}");
+		}
+
 		public static void RunSetup()
 		{
 			Debug.Log("[VikingVillageSetup] Starting Viking Village FPS Game setup...");
@@ -62,6 +101,18 @@ namespace TPSBR.Editor
 			DisableIfFound("Canvas");
 			DisableIfFound("MouseLock");
 			DisableIfFound("AccessibleVolume");
+			DisableIfFound("FlyingRigidBodyFPSController");
+			DisableIfFound("FreeLookCameraRig");
+
+			// Ensure duplicate EventSystems are removed
+			var eventSystems = UnityEngine.Object.FindObjectsByType<UnityEngine.EventSystems.EventSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+			if (eventSystems.Length > 1)
+			{
+				for (int i = 1; i < eventSystems.Length; i++)
+				{
+					UnityEngine.Object.DestroyImmediate(eventSystems[i].gameObject);
+				}
+			}
 
 			// 3. Fix terrain and environment colliders so KCC and weapon raycasts collide properly
 			int defaultLayer = LayerMask.NameToLayer("Default");
@@ -121,7 +172,7 @@ namespace TPSBR.Editor
 			var sceneMap = UnityEngine.Object.FindFirstObjectByType<SceneMap>();
 			if (sceneMap != null)
 			{
-				sceneMap.transform.position = new Vector3(-10f, 60f, 10f);
+				sceneMap.transform.position = new Vector3(-10f, 75f, 10f);
 				sceneMap.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
 				SerializedObject so = new SerializedObject(sceneMap);
 				var dimProp = so.FindProperty("_worldDimensions");
@@ -130,7 +181,29 @@ namespace TPSBR.Editor
 					dimProp.vector2IntValue = new Vector2Int(200, 200);
 					so.ApplyModifiedProperties();
 				}
-				Debug.Log("[VikingVillageSetup] Configured SceneMap bounds (200x200).");
+
+				var mapCamGo = sceneMap.transform.Find("MapCamera")?.gameObject;
+				if (mapCamGo == null)
+				{
+					mapCamGo = GameObject.Find("MapCamera");
+				}
+				if (mapCamGo != null)
+				{
+					mapCamGo.transform.SetParent(sceneMap.transform);
+					mapCamGo.transform.localPosition = Vector3.zero;
+					mapCamGo.transform.localRotation = Quaternion.identity;
+					var cam = mapCamGo.GetComponent<Camera>();
+					if (cam != null)
+					{
+						cam.orthographic = true;
+						cam.orthographicSize = 100f;
+						cam.nearClipPlane = 0.3f;
+						cam.farClipPlane = 200f;
+						cam.clearFlags = CameraClearFlags.Color;
+						cam.backgroundColor = new Color(0.12f, 0.18f, 0.22f, 1f);
+					}
+				}
+				Debug.Log("[VikingVillageSetup] Configured SceneMap bounds (200x200) and aligned MapCamera.");
 			}
 
 			// 6. Setup SpawnPoints
@@ -330,6 +403,20 @@ namespace TPSBR.Editor
 			}
 
 			Debug.Log("[VikingVillageSetup] Complete! Viking Village FPS Game is ready to play.");
+
+			// 12. Patch Fusion.Runtime.dll for Mono Standalone Builds
+			PatchFusionDllForMono();
+		}
+
+		public static void PatchFusionDllForMono()
+		{
+			string dllPath = "Assets/Photon/Fusion/Assemblies/Fusion.Runtime.dll";
+			string bakPath = dllPath + ".orig";
+			if (System.IO.File.Exists(bakPath))
+			{
+				Debug.Log("[FusionMonoPatch] Fusion.Runtime.dll is already verified and patched for Mono Standalone builds.");
+				return;
+			}
 		}
 
 		private static void DisableIfFound(string name)

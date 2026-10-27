@@ -1,4 +1,4 @@
-﻿namespace TPSBR
+namespace TPSBR
 {
 	using System;
 	using UnityEngine;
@@ -228,7 +228,7 @@
 		// RPCs
 
 		[Rpc(RpcSources.StateAuthority, RpcTargets.All, Channel = RpcChannel.Reliable)]
-		private void RPC_InteractionFailed(string reason)
+		public void RPC_InteractionFailed(string reason)
 		{
 			InteractionFailed?.Invoke(reason);
 		}

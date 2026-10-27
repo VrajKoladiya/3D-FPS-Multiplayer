@@ -277,13 +277,13 @@ namespace TPSBR
 		// RPCs
 
 		[Rpc(RpcSources.Proxies, RpcTargets.StateAuthority, Channel = RpcChannel.Reliable)]
-		private void RPC_StartAirdrop()
+		public void RPC_StartAirdrop()
 		{
 			StartAirdrop();
 		}
 
 		[Rpc(RpcSources.StateAuthority, RpcTargets.All, Channel = RpcChannel.Reliable)]
-		private void RPC_PlayerJumped(PlayerRef playerRef)
+		public void RPC_PlayerJumped(PlayerRef playerRef)
 		{
 			if (_airplane != null)
 			{
@@ -292,7 +292,7 @@ namespace TPSBR
 		}
 
 		[Rpc(RpcSources.Proxies, RpcTargets.StateAuthority, Channel = RpcChannel.Reliable)]
-		private void RPC_AddWaitTime(float time)
+		public void RPC_AddWaitTime(float time)
 		{
 			AddWaitTime(time);
 		}

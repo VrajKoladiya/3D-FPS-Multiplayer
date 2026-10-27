@@ -1,11 +1,11 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityStandardAssets.Characters.FirstPerson;
 
 [RequireComponent(typeof(RigidbodyFirstPersonController))]
 public class FlyingRigidbodyFirstPersonController : MonoBehaviour
 {
 
-    private new Rigidbody rigidbody;
+    private Rigidbody rigidbody;
     private RigidbodyFirstPersonController rigidbodyFPC;
     private HeadBob headBob;
 
