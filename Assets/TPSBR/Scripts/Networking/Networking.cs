@@ -330,14 +330,14 @@ namespace TPSBR
 			startGameArgs.ObjectProvider              = pool;
 			startGameArgs.CustomLobbyName             = peer.Request.CustomLobby;
 			startGameArgs.SceneManager                = peer.SceneManager;
-			startGameArgs.EnableClientSessionCreation = false;
+			startGameArgs.EnableClientSessionCreation = peer.GameMode == GameMode.AutoHostOrClient;
 
 			if (peer.Request.MaxPlayers > 0)
 			{
 				startGameArgs.PlayerCount = peer.Request.MaxPlayers;
 			}
 
-			if (peer.GameMode == GameMode.Server || peer.GameMode == GameMode.Host)
+			if (peer.GameMode == GameMode.Server || peer.GameMode == GameMode.Host || peer.GameMode == GameMode.AutoHostOrClient)
 			{
 				startGameArgs.SessionProperties = CreateSessionProperties(peer.Request);
 			}

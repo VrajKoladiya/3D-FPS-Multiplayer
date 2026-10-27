@@ -12,7 +12,7 @@ namespace TPSBR.Editor
 	[InitializeOnLoad]
 	public static class CharacterSetup
 	{
-		private const string VANGUARD_SETUP_FLAG = "TPSBR_NewCharacters_Setup_Done_v4";
+		private const string VANGUARD_SETUP_FLAG = "TPSBR_NewCharacters_Setup_Done_v10";
 
 		static CharacterSetup()
 		{
@@ -108,20 +108,15 @@ namespace TPSBR.Editor
 			GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(genericPrefab);
 			instance.name = "Sci_Fi_Character_08_Vanguard";
 
-			SetChildActive(instance, "Sci_Fi_Character_08_Head_01", false);
-			SetChildActive(instance, "Sci_Fi_Character_08_Hat_02", false);
-			SetChildActive(instance, "Sci_Fi_Character_08_Bag_04", false);
+			// Remove old meshes
+			var oldSMRs = instance.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+			foreach (var smr in oldSMRs)
+			{
+				GameObject.DestroyImmediate(smr.gameObject);
+			}
 
-			SetChildActive(instance, "Sci_Fi_Character_08_Head_02", true);
-			SetChildActive(instance, "Sci_Fi_Character_08_Head_02_Details", true);
-			SetChildActive(instance, "Sci_Fi_Character_08_Hat_01", true);
-			SetChildActive(instance, "Sci_Fi_Character_08_Body", true);
-			SetChildActive(instance, "Sci_Fi_Character_08_Bags_Belts", true);
-			SetChildActive(instance, "Sci_Fi_Character_08_Bag_01", true);
-			SetChildActive(instance, "Sci_Fi_Character_08_Bag_02", true);
-			SetChildActive(instance, "Sci_Fi_Character_08_Bag_03", true);
-			SetChildActive(instance, "Sci_Fi_Character_08_Shoes_Details_01", true);
-			SetChildActive(instance, "Sci_Fi_Character_08_Shoes_Details_02", true);
+			// Add Mixamo Vanguard meshes and materials
+			AttachVanguardMeshes(instance);
 
 			var anim = instance.GetComponent<Animator>();
 			RuntimeAnimatorController menuController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/TPSBR/Animations/Agents/MenuAgentController.controller");
@@ -136,25 +131,170 @@ namespace TPSBR.Editor
 			Debug.Log($"[CharacterSetup] Created model prefab: {savePath}");
 		}
 
+		private static void AttachVanguardMeshes(GameObject targetRoot)
+		{
+			var map = new Dictionary<string, string>()
+			{
+				{"mixamorig:Hips", "pelvis"},
+				{"mixamorig:Spine", "spine_01"},
+				{"mixamorig:Spine1", "spine_02"},
+				{"mixamorig:Spine2", "spine_03"},
+				{"mixamorig:Neck", "neck_01"},
+				{"mixamorig:Head", "head"},
+				{"mixamorig:LeftShoulder", "clavicle_l"},
+				{"mixamorig:LeftArm", "upperarm_l"},
+				{"mixamorig:LeftForeArm", "lowerarm_l"},
+				{"mixamorig:LeftHand", "hand_l"},
+				{"mixamorig:RightShoulder", "clavicle_r"},
+				{"mixamorig:RightArm", "upperarm_r"},
+				{"mixamorig:RightForeArm", "lowerarm_r"},
+				{"mixamorig:RightHand", "hand_r"},
+				{"mixamorig:LeftUpLeg", "thigh_l"},
+				{"mixamorig:LeftLeg", "calf_l"},
+				{"mixamorig:LeftFoot", "foot_l"},
+				{"mixamorig:LeftToeBase", "ball_l"},
+				{"mixamorig:LeftToe_End", "ball_l"},
+				{"mixamorig:RightUpLeg", "thigh_r"},
+				{"mixamorig:RightLeg", "calf_r"},
+				{"mixamorig:RightFoot", "foot_r"},
+				{"mixamorig:RightToeBase", "ball_r"},
+				{"mixamorig:RightToe_End", "ball_r"},
+				{"mixamorig:LeftHandThumb1", "thumb_01_l"},
+				{"mixamorig:LeftHandThumb2", "thumb_02_l"},
+				{"mixamorig:LeftHandThumb3", "thumb_03_l"},
+				{"mixamorig:LeftHandThumb4", "thumb_03_l"},
+				{"mixamorig:LeftHandIndex1", "index_01_l"},
+				{"mixamorig:LeftHandIndex2", "index_02_l"},
+				{"mixamorig:LeftHandIndex3", "index_03_l"},
+				{"mixamorig:LeftHandIndex4", "index_03_l"},
+				{"mixamorig:LeftHandMiddle1", "middle_01_l"},
+				{"mixamorig:LeftHandMiddle2", "middle_02_l"},
+				{"mixamorig:LeftHandMiddle3", "middle_03_l"},
+				{"mixamorig:LeftHandMiddle4", "middle_03_l"},
+				{"mixamorig:LeftHandRing1", "ring_01_l"},
+				{"mixamorig:LeftHandRing2", "ring_02_l"},
+				{"mixamorig:LeftHandRing3", "ring_03_l"},
+				{"mixamorig:LeftHandRing4", "ring_03_l"},
+				{"mixamorig:LeftHandPinky1", "pinky_01_l"},
+				{"mixamorig:LeftHandPinky2", "pinky_02_l"},
+				{"mixamorig:LeftHandPinky3", "pinky_03_l"},
+				{"mixamorig:LeftHandPinky4", "pinky_03_l"},
+				{"mixamorig:RightHandThumb1", "thumb_01_r"},
+				{"mixamorig:RightHandThumb2", "thumb_02_r"},
+				{"mixamorig:RightHandThumb3", "thumb_03_r"},
+				{"mixamorig:RightHandThumb4", "thumb_03_r"},
+				{"mixamorig:RightHandIndex1", "index_01_r"},
+				{"mixamorig:RightHandIndex2", "index_02_r"},
+				{"mixamorig:RightHandIndex3", "index_03_r"},
+				{"mixamorig:RightHandIndex4", "index_03_r"},
+				{"mixamorig:RightHandMiddle1", "middle_01_r"},
+				{"mixamorig:RightHandMiddle2", "middle_02_r"},
+				{"mixamorig:RightHandMiddle3", "middle_03_r"},
+				{"mixamorig:RightHandMiddle4", "middle_03_r"},
+				{"mixamorig:RightHandRing1", "ring_01_r"},
+				{"mixamorig:RightHandRing2", "ring_02_r"},
+				{"mixamorig:RightHandRing3", "ring_03_r"},
+				{"mixamorig:RightHandRing4", "ring_03_r"},
+				{"mixamorig:RightHandPinky1", "pinky_01_r"},
+				{"mixamorig:RightHandPinky2", "pinky_02_r"},
+				{"mixamorig:RightHandPinky3", "pinky_03_r"},
+				{"mixamorig:RightHandPinky4", "pinky_03_r"}
+			};
+
+			// Map all facial bones to head
+			string[] facialBones = new string[]
+			{
+				"mixamorig:HeadTop_End", "mixamorig:L_Ear", "mixamorig:Jaw", "mixamorig:TongueBack",
+				"mixamorig:TongueMid", "mixamorig:TongueTip", "mixamorig:Chin", "mixamorig:LowerChin",
+				"mixamorig:L_Temple", "mixamorig:L_IOuterBrow", "mixamorig:L_MidBrow", "mixamorig:L_InnerBrow",
+				"mixamorig:L_Eye", "mixamorig:L_EyelidLower", "mixamorig:L_EyelidUpper", "mixamorig:L_InnerCheek",
+				"mixamorig:L_LowerCheek", "mixamorig:L_LipCorner", "mixamorig:L_LipCornerLowTweak",
+				"mixamorig:L_LipCornerUpTweak", "mixamorig:L_LipLower", "mixamorig:L_LipUpper", "mixamorig:LipMidLower",
+				"mixamorig:LipMidUpper", "mixamorig:L_CheekFold", "mixamorig:L_Nostril", "mixamorig:Scalp",
+				"mixamorig:L_OuterCheek", "mixamorig:R_LipLower", "mixamorig:RightNostril", "mixamorig:R_CheekFold",
+				"mixamorig:R_LowerCheek", "mixamorig:R_gLipCorner", "mixamorig:R_gLipCornerLowTweak",
+				"mixamorig:R_gLipCornerUpTweak", "mixamorig:R_LipUpper", "mixamorig:R_OuterCheek", "mixamorig:MidBrows",
+				"mixamorig:R_InnerBrow", "mixamorig:R_MidBrow", "mixamorig:R_IOuterBrow", "mixamorig:R_Eye",
+				"mixamorig:R_EyelidLower", "mixamorig:R_EyelidUpper", "mixamorig:R_Temple", "mixamorig:R_Ear",
+				"mixamorig:R_InnerCheek", "mixamorig:Throat"
+			};
+			foreach (var fb in facialBones)
+			{
+				map[fb] = "head";
+			}
+
+			var targetBones = targetRoot.GetComponentsInChildren<Transform>(true);
+			var targetDict = new Dictionary<string, Transform>();
+			foreach (var b in targetBones) targetDict[b.name] = b;
+
+			string fbxPath = "Assets/NewCharacters/Vanguard/Vanguard_Model.fbx";
+			GameObject vanguardFBX = AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath);
+			var srcMeshSMR = vanguardFBX.transform.Find("vanguard_Mesh").GetComponent<SkinnedMeshRenderer>();
+			var srcVisorSMR = vanguardFBX.transform.Find("vanguard_visor").GetComponent<SkinnedMeshRenderer>();
+
+			// Body
+			GameObject bodyObj = new GameObject("vanguard_Mesh");
+			bodyObj.transform.SetParent(targetRoot.transform, false);
+			bodyObj.layer = targetRoot.layer;
+			var bodySMR = bodyObj.AddComponent<SkinnedMeshRenderer>();
+			bodySMR.sharedMesh = AssetDatabase.LoadAssetAtPath<UnityEngine.Mesh>("Assets/NewCharacters/Vanguard/Vanguard_Mesh.asset");
+			bodySMR.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/NewCharacters/Vanguard/Vanguard_Material.mat");
+
+			Transform[] bodyBones = new Transform[srcMeshSMR.bones.Length];
+			for (int i = 0; i < srcMeshSMR.bones.Length; i++)
+			{
+				string origName = srcMeshSMR.bones[i].name;
+				if (map.TryGetValue(origName, out string mappedName) && targetDict.TryGetValue(mappedName, out Transform foundBone))
+				{
+					bodyBones[i] = foundBone;
+				}
+				else
+				{
+					bodyBones[i] = targetDict["pelvis"];
+				}
+			}
+			bodySMR.bones = bodyBones;
+			bodySMR.rootBone = targetDict["pelvis"];
+
+			// Visor
+			GameObject visorObj = new GameObject("vanguard_visor");
+			visorObj.transform.SetParent(targetRoot.transform, false);
+			visorObj.layer = targetRoot.layer;
+			var visorSMR = visorObj.AddComponent<SkinnedMeshRenderer>();
+			visorSMR.sharedMesh = AssetDatabase.LoadAssetAtPath<UnityEngine.Mesh>("Assets/NewCharacters/Vanguard/Vanguard_Visor.asset");
+			visorSMR.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/NewCharacters/Vanguard/Vanguard_Visor_Material.mat");
+
+			Transform[] visorBones = new Transform[srcVisorSMR.bones.Length];
+			for (int i = 0; i < srcVisorSMR.bones.Length; i++)
+			{
+				string origName = srcVisorSMR.bones[i].name;
+				if (map.TryGetValue(origName, out string mappedName) && targetDict.TryGetValue(mappedName, out Transform foundBone))
+				{
+					visorBones[i] = foundBone;
+				}
+				else
+				{
+					visorBones[i] = targetDict["head"];
+				}
+			}
+			visorSMR.bones = visorBones;
+			visorSMR.rootBone = targetDict["head"];
+		}
+
 		private static void CreateSpecterModelPrefab(GameObject genericPrefab, string savePath)
 		{
 			GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(genericPrefab);
 			instance.name = "Sci_Fi_Character_08_Specter";
 
-			SetChildActive(instance, "Sci_Fi_Character_08_Head_02", false);
-			SetChildActive(instance, "Sci_Fi_Character_08_Head_02_Details", false);
-			SetChildActive(instance, "Sci_Fi_Character_08_Hat_01", false);
-			SetChildActive(instance, "Sci_Fi_Character_08_Hat_02", false);
-			SetChildActive(instance, "Sci_Fi_Character_08_Bag_01", false);
-			SetChildActive(instance, "Sci_Fi_Character_08_Bag_02", false);
-			SetChildActive(instance, "Sci_Fi_Character_08_Bag_03", false);
+			// Remove old meshes
+			var oldSMRs = instance.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+			foreach (var smr in oldSMRs)
+			{
+				GameObject.DestroyImmediate(smr.gameObject);
+			}
 
-			SetChildActive(instance, "Sci_Fi_Character_08_Head_01", true);
-			SetChildActive(instance, "Sci_Fi_Character_08_Body", true);
-			SetChildActive(instance, "Sci_Fi_Character_08_Bags_Belts", true);
-			SetChildActive(instance, "Sci_Fi_Character_08_Bag_04", true);
-			SetChildActive(instance, "Sci_Fi_Character_08_Shoes_Details_01", true);
-			SetChildActive(instance, "Sci_Fi_Character_08_Shoes_Details_02", true);
+			// Add Exo Gray meshes and materials
+			AttachExoGrayMeshes(instance);
 
 			var anim = instance.GetComponent<Animator>();
 			RuntimeAnimatorController menuController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/TPSBR/Animations/Agents/MenuAgentController.controller");
@@ -167,6 +307,160 @@ namespace TPSBR.Editor
 			PrefabUtility.SaveAsPrefabAsset(instance, savePath);
 			GameObject.DestroyImmediate(instance);
 			Debug.Log($"[CharacterSetup] Created model prefab: {savePath}");
+		}
+
+		private static void AttachExoGrayMeshes(GameObject targetRoot)
+		{
+			var map = new Dictionary<string, string>()
+			{
+				{"mixamorig:Hips", "pelvis"},
+				{"mixamorig:Spine", "spine_01"},
+				{"mixamorig:Spine1", "spine_02"},
+				{"mixamorig:Spine2", "spine_03"},
+				{"mixamorig:Neck", "neck_01"},
+				{"mixamorig:Head", "head"},
+				{"mixamorig:LeftShoulder", "clavicle_l"},
+				{"mixamorig:LeftArm", "upperarm_l"},
+				{"mixamorig:LeftForeArm", "lowerarm_l"},
+				{"mixamorig:LeftHand", "hand_l"},
+				{"mixamorig:RightShoulder", "clavicle_r"},
+				{"mixamorig:RightArm", "upperarm_r"},
+				{"mixamorig:RightForeArm", "lowerarm_r"},
+				{"mixamorig:RightHand", "hand_r"},
+				{"mixamorig:LeftUpLeg", "thigh_l"},
+				{"mixamorig:LeftLeg", "calf_l"},
+				{"mixamorig:LeftFoot", "foot_l"},
+				{"mixamorig:LeftToeBase", "ball_l"},
+				{"mixamorig:LeftToe_End", "ball_l"},
+				{"mixamorig:RightUpLeg", "thigh_r"},
+				{"mixamorig:RightLeg", "calf_r"},
+				{"mixamorig:RightFoot", "foot_r"},
+				{"mixamorig:RightToeBase", "ball_r"},
+				{"mixamorig:RightToe_End", "ball_r"},
+				{"mixamorig:LeftHandThumb1", "thumb_01_l"},
+				{"mixamorig:LeftHandThumb2", "thumb_02_l"},
+				{"mixamorig:LeftHandThumb3", "thumb_03_l"},
+				{"mixamorig:LeftHandThumb4", "thumb_03_l"},
+				{"mixamorig:LeftHandIndex1", "index_01_l"},
+				{"mixamorig:LeftHandIndex2", "index_02_l"},
+				{"mixamorig:LeftHandIndex3", "index_03_l"},
+				{"mixamorig:LeftHandIndex4", "index_03_l"},
+				{"mixamorig:LeftHandMiddle1", "middle_01_l"},
+				{"mixamorig:LeftHandMiddle2", "middle_02_l"},
+				{"mixamorig:LeftHandMiddle3", "middle_03_l"},
+				{"mixamorig:LeftHandMiddle4", "middle_03_l"},
+				{"mixamorig:LeftHandRing1", "ring_01_l"},
+				{"mixamorig:LeftHandRing2", "ring_02_l"},
+				{"mixamorig:LeftHandRing3", "ring_03_l"},
+				{"mixamorig:LeftHandRing4", "ring_03_l"},
+				{"mixamorig:LeftHandPinky1", "pinky_01_l"},
+				{"mixamorig:LeftHandPinky2", "pinky_02_l"},
+				{"mixamorig:LeftHandPinky3", "pinky_03_l"},
+				{"mixamorig:LeftHandPinky4", "pinky_03_l"},
+				{"mixamorig:RightHandThumb1", "thumb_01_r"},
+				{"mixamorig:RightHandThumb2", "thumb_02_r"},
+				{"mixamorig:RightHandThumb3", "thumb_03_r"},
+				{"mixamorig:RightHandThumb4", "thumb_03_r"},
+				{"mixamorig:RightHandIndex1", "index_01_r"},
+				{"mixamorig:RightHandIndex2", "index_02_r"},
+				{"mixamorig:RightHandIndex3", "index_03_r"},
+				{"mixamorig:RightHandIndex4", "index_03_r"},
+				{"mixamorig:RightHandMiddle1", "middle_01_r"},
+				{"mixamorig:RightHandMiddle2", "middle_02_r"},
+				{"mixamorig:RightHandMiddle3", "middle_03_r"},
+				{"mixamorig:RightHandMiddle4", "middle_03_r"},
+				{"mixamorig:RightHandRing1", "ring_01_r"},
+				{"mixamorig:RightHandRing2", "ring_02_r"},
+				{"mixamorig:RightHandRing3", "ring_03_r"},
+				{"mixamorig:RightHandRing4", "ring_03_r"},
+				{"mixamorig:RightHandPinky1", "pinky_01_r"},
+				{"mixamorig:RightHandPinky2", "pinky_02_r"},
+				{"mixamorig:RightHandPinky3", "pinky_03_r"},
+				{"mixamorig:RightHandPinky4", "pinky_03_r"}
+			};
+
+			// Map all facial bones to head
+			string[] facialBones = new string[]
+			{
+				"mixamorig:HeadTop_End", "mixamorig:L_Ear", "mixamorig:Jaw", "mixamorig:TongueBack",
+				"mixamorig:TongueMid", "mixamorig:TongueTip", "mixamorig:Chin", "mixamorig:LowerChin",
+				"mixamorig:L_Temple", "mixamorig:L_IOuterBrow", "mixamorig:L_MidBrow", "mixamorig:L_InnerBrow",
+				"mixamorig:L_Eye", "mixamorig:L_EyelidLower", "mixamorig:L_EyelidUpper", "mixamorig:L_InnerCheek",
+				"mixamorig:L_LowerCheek", "mixamorig:L_LipCorner", "mixamorig:L_LipCornerLowTweak",
+				"mixamorig:L_LipCornerUpTweak", "mixamorig:L_LipLower", "mixamorig:L_LipUpper", "mixamorig:LipMidLower",
+				"mixamorig:LipMidUpper", "mixamorig:L_CheekFold", "mixamorig:L_Nostril", "mixamorig:Scalp",
+				"mixamorig:L_OuterCheek", "mixamorig:R_LipLower", "mixamorig:RightNostril", "mixamorig:R_CheekFold",
+				"mixamorig:R_LowerCheek", "mixamorig:R_gLipCorner", "mixamorig:R_gLipCornerLowTweak",
+				"mixamorig:R_gLipCornerUpTweak", "mixamorig:R_LipUpper", "mixamorig:R_OuterCheek", "mixamorig:MidBrows",
+				"mixamorig:R_InnerBrow", "mixamorig:R_MidBrow", "mixamorig:R_IOuterBrow", "mixamorig:R_Eye",
+				"mixamorig:R_EyelidLower", "mixamorig:R_EyelidUpper", "mixamorig:R_Temple", "mixamorig:R_Ear",
+				"mixamorig:R_InnerCheek", "mixamorig:Throat"
+			};
+			foreach (var fb in facialBones)
+			{
+				map[fb] = "head";
+			}
+
+			var targetBones = targetRoot.GetComponentsInChildren<Transform>(true);
+			var targetDict = new Dictionary<string, Transform>();
+			foreach (var b in targetBones) targetDict[b.name] = b;
+
+			string fbxPath = "Assets/NewCharacters/ExoGray/ExoGray_Model.fbx";
+			GameObject exoFBX = AssetDatabase.LoadAssetAtPath<GameObject>(fbxPath);
+			string baseDir = "Assets/NewCharacters/ExoGray/";
+
+			Material bodyMat = AssetDatabase.LoadAssetAtPath<Material>(baseDir + "ExoGray_Body.mat");
+			Material suitMat = AssetDatabase.LoadAssetAtPath<Material>(baseDir + "ExoGray_Suit.mat");
+			Material browMat = AssetDatabase.LoadAssetAtPath<Material>(baseDir + "ExoGray_Brows.mat");
+			Material eyesMat = AssetDatabase.LoadAssetAtPath<Material>(baseDir + "ExoGray_Eyes.mat");
+
+			var meshConfigs = new (string meshName, Material mat)[]
+			{
+				("EXO_BrowsLashes", suitMat),
+				("Exo_Suit", bodyMat),
+				("EXO_Caruncula", bodyMat),
+				("EXO_Eyes", eyesMat),
+				("EXO_EyesSpec", browMat),
+				("EXO_HeadMask", browMat),
+				("EXO_Teeth", eyesMat),
+				("EXO_Body", bodyMat)
+			};
+
+			foreach (var (meshName, mat) in meshConfigs)
+			{
+				var srcTf = exoFBX.transform.Find(meshName);
+				if (srcTf == null) continue;
+				var srcSMR = srcTf.GetComponent<SkinnedMeshRenderer>();
+				if (srcSMR == null) continue;
+
+				GameObject newObj = new GameObject(meshName);
+				newObj.transform.SetParent(targetRoot.transform, false);
+				newObj.layer = targetRoot.layer;
+
+				var newSMR = newObj.AddComponent<SkinnedMeshRenderer>();
+				newSMR.sharedMesh = AssetDatabase.LoadAssetAtPath<UnityEngine.Mesh>(baseDir + meshName + ".asset");
+				newSMR.sharedMaterial = mat;
+
+				Transform[] newBones = new Transform[srcSMR.bones.Length];
+				for (int i = 0; i < srcSMR.bones.Length; i++)
+				{
+					string origName = srcSMR.bones[i] != null ? srcSMR.bones[i].name : "";
+					if (map.TryGetValue(origName, out string mappedName) && targetDict.TryGetValue(mappedName, out Transform foundBone))
+					{
+						newBones[i] = foundBone;
+					}
+					else if (origName.ToLower().Contains("head") || origName.ToLower().Contains("eye") || origName.ToLower().Contains("jaw") || origName.ToLower().Contains("lip") || origName.ToLower().Contains("cheek") || origName.ToLower().Contains("chin") || origName.ToLower().Contains("brow") || origName.ToLower().Contains("teeth") || origName.ToLower().Contains("tongue") || origName.ToLower().Contains("nostril"))
+					{
+						newBones[i] = targetDict["head"];
+					}
+					else
+					{
+						newBones[i] = targetDict["pelvis"];
+					}
+				}
+				newSMR.bones = newBones;
+				newSMR.rootBone = targetDict["pelvis"];
+			}
 		}
 
 		private static void CreateMenuPrefab(string rootName, string modelPrefabPath, string savePath)
@@ -214,13 +508,13 @@ namespace TPSBR.Editor
 			Transform modelRoot = instance.transform.Find("VisualsRoot/Sci_Fi_Character_08_05");
 			if (modelRoot != null)
 			{
-				SetChildActive(modelRoot.gameObject, "Sci_Fi_Character_08_Hat_02", false);
+				var oldSMRs = modelRoot.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+				foreach (var smr in oldSMRs)
+				{
+					GameObject.DestroyImmediate(smr.gameObject);
+				}
 
-				CopyMeshPart(genericPrefab, "Sci_Fi_Character_08_Hat_01", modelRoot.gameObject);
-				CopyMeshPart(genericPrefab, "Sci_Fi_Character_08_Bags_Belts", modelRoot.gameObject);
-				CopyMeshPart(genericPrefab, "Sci_Fi_Character_08_Bag_01", modelRoot.gameObject);
-				CopyMeshPart(genericPrefab, "Sci_Fi_Character_08_Bag_02", modelRoot.gameObject);
-				CopyMeshPart(genericPrefab, "Sci_Fi_Character_08_Bag_03", modelRoot.gameObject);
+				AttachVanguardMeshes(modelRoot.gameObject);
 			}
 
 			PrefabUtility.SaveAsPrefabAsset(instance, savePath);
@@ -242,8 +536,13 @@ namespace TPSBR.Editor
 			Transform modelRoot = instance.transform.Find("VisualsRoot/Sci_Fi_Character_08_03");
 			if (modelRoot != null)
 			{
-				CopyMeshPart(genericPrefab, "Sci_Fi_Character_08_Bags_Belts", modelRoot.gameObject);
-				CopyMeshPart(genericPrefab, "Sci_Fi_Character_08_Bag_04", modelRoot.gameObject);
+				var oldSMRs = modelRoot.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+				foreach (var smr in oldSMRs)
+				{
+					GameObject.DestroyImmediate(smr.gameObject);
+				}
+
+				AttachExoGrayMeshes(modelRoot.gameObject);
 			}
 
 			PrefabUtility.SaveAsPrefabAsset(instance, savePath);
@@ -318,34 +617,36 @@ namespace TPSBR.Editor
 				return;
 			}
 
+			Vector3 origin = new Vector3(0, 200f, 0);
+
 			GameObject camObj = new GameObject("IconRenderCam");
 			Camera cam = camObj.AddComponent<Camera>();
 			cam.clearFlags = CameraClearFlags.SolidColor;
 			cam.backgroundColor = new Color(0, 0, 0, 0);
 			cam.orthographic = false;
-			cam.fieldOfView = 28f;
+			cam.fieldOfView = 24f;
 			cam.nearClipPlane = 0.01f;
 			cam.farClipPlane = 10f;
-			cam.transform.position = new Vector3(0.04f, 1.55f, 1.25f);
-			cam.transform.LookAt(new Vector3(0f, 1.45f, 0f));
+			cam.transform.position = origin + new Vector3(0.02f, 1.62f, 1.35f);
+			cam.transform.LookAt(origin + new Vector3(0f, 1.55f, 0f));
 
 			GameObject lightObj1 = new GameObject("KeyLight");
 			Light keyLight = lightObj1.AddComponent<Light>();
 			keyLight.type = LightType.Directional;
-			keyLight.color = new Color(0.95f, 0.95f, 1.0f);
-			keyLight.intensity = 1.3f;
-			lightObj1.transform.rotation = Quaternion.Euler(20f, 30f, 0f);
+			keyLight.color = new Color(1.0f, 0.98f, 0.95f);
+			keyLight.intensity = 1.7f;
+			lightObj1.transform.rotation = Quaternion.Euler(20f, 200f, 0f);
 
 			GameObject lightObj2 = new GameObject("FillLight");
 			Light fillLight = lightObj2.AddComponent<Light>();
 			fillLight.type = LightType.Directional;
-			fillLight.color = new Color(0.2f, 0.6f, 0.9f);
-			fillLight.intensity = 0.8f;
-			lightObj2.transform.rotation = Quaternion.Euler(-20f, -60f, 0f);
+			fillLight.color = new Color(0.3f, 0.7f, 1.0f);
+			fillLight.intensity = 1.3f;
+			lightObj2.transform.rotation = Quaternion.Euler(-15f, 30f, 0f);
 
 			GameObject modelInstance = (GameObject)PrefabUtility.InstantiatePrefab(modelPrefab);
-			modelInstance.transform.position = Vector3.zero;
-			modelInstance.transform.rotation = Quaternion.Euler(0, 195f, 0);
+			modelInstance.transform.position = origin;
+			modelInstance.transform.rotation = Quaternion.Euler(0, 10f, 0);
 
 			RenderTexture rt = new RenderTexture(1080, 1080, 24, RenderTextureFormat.ARGB32);
 			cam.targetTexture = rt;
@@ -455,8 +756,8 @@ namespace TPSBR.Editor
 				"Commander of the Frontline Tactical Strike Unit. Heavily armored in state-of-the-art ballistic composite plates and equipped with tactical recon optics, Vanguard excels in breaching enemy fortifications and holding the line under relentless fire.",
 				vanguardIconPath, menuVanguardPath, vanguardGameplayPath);
 
-			SetupAgentProperty(agentsProp, "Agent.Specter", "Specter",
-				"An enigmatic black-ops cyber operative specialized in long-range elimination and silent reconnaissance. Integrated with full-spectrum synthetic neuro-implants, Specter moves like a phantom across the combat zone.",
+			SetupAgentProperty(agentsProp, "Agent.Specter", "Exo Gray",
+				"A next-generation cybernetic operative fused with a high-strength titanium exosuit. Equipped with neural-link battle reflexes and hyper-dense armor weaving, Exo Gray dominates close-quarters and tactical engagements with lethal efficiency.",
 				specterIconPath, menuSpecterPath, specterGameplayPath);
 
 			so.ApplyModifiedProperties();
@@ -496,13 +797,8 @@ namespace TPSBR.Editor
 			var menuPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(menuPrefabPath);
 			targetElem.FindPropertyRelative("_menuAgentPrefab").objectReferenceValue = menuPrefab;
 
+			// _agentPrefab is serialized as NetworkPrefabRef (RawGuidValue) in YAML, ensure target has valid guid
 			string guid = AssetDatabase.AssetPathToGUID(gameplayPrefabPath);
-			var rawGuidProp = targetElem.FindPropertyRelative("_agentPrefab")?.FindPropertyRelative("RawGuidValue");
-			if (rawGuidProp != null)
-			{
-				rawGuidProp.stringValue = guid;
-			}
-
 			Debug.Log($"[CharacterSetup] Set up agent {id}: icon={iconSprite != null}, menuPrefab={menuPrefab != null}, gameplayGuid={guid}");
 		}
 

@@ -57,7 +57,7 @@ namespace TPSBR
 			var request = new SessionRequest
 			{
 				UserID       = playerData.UserID.HasValue() ? playerData.UserID : new Guid().ToString(),
-				GameMode     = configuration.GameMode,
+				GameMode     = (configuration.GameMode == GameMode.AutoHostOrClient && configuration.SessionName.HasValue() == false && configuration.ExtraPeers == 0) ? GameMode.Host : configuration.GameMode,
 				SessionName  = configuration.SessionName.HasValue() ? configuration.SessionName : Guid.NewGuid().ToString(),
 				DisplayName  = configuration.ServerName,
 				ScenePath    = scenePath,
