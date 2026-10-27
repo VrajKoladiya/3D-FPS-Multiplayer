@@ -27,6 +27,11 @@ namespace TPSBR
 		{
 			base.OnInitialize();
 
+			if (_camera != null)
+			{
+				_camera.nearClipPlane = 0.08f;
+			}
+
 			_cameraCullingMask = _camera.cullingMask;
 		}
 

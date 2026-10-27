@@ -934,6 +934,14 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 57946675724828624, guid: c17b47fcacdfc8d4b80809005a2b2555, type: 3}
+      propertyPath: _firstPersonEyeOffset.y
+      value: 0.05
+      objectReference: {fileID: 0}
+    - target: {fileID: 57946675724828624, guid: c17b47fcacdfc8d4b80809005a2b2555, type: 3}
+      propertyPath: _firstPersonEyeOffset.z
+      value: 0.22
+      objectReference: {fileID: 0}
+    - target: {fileID: 57946675724828624, guid: c17b47fcacdfc8d4b80809005a2b2555, type: 3}
       propertyPath: _thirdPersonView.LeftFoot
       value: 
       objectReference: {fileID: 7181008120655417291}

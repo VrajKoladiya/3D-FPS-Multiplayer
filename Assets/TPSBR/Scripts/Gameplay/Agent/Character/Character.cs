@@ -66,7 +66,7 @@ namespace TPSBR
 		[SerializeField]
 		private bool    _firstPerson = true;
 		[SerializeField]
-		private Vector3 _firstPersonEyeOffset = new Vector3(0f, 0.04f, 0.15f);
+		private Vector3 _firstPersonEyeOffset = new Vector3(0f, 0.05f, 0.22f);
 
 		public bool IsFirstPerson
 		{
@@ -74,11 +74,13 @@ namespace TPSBR
 			set
 			{
 				_firstPerson = value;
+				_firstPersonRenderersRefreshed = false;
 				RefreshFirstPersonRenderers();
 			}
 		}
 
 		private List<Renderer> _headRenderers;
+		private bool           _firstPersonRenderersRefreshed;
 
 		[Header("Aim")]
 		[SerializeField]
@@ -179,6 +181,7 @@ namespace TPSBR
 			_fireTransformSampler.Clear();
 			_cameraTransformSampler.Clear();
 
+			_firstPersonRenderersRefreshed = false;
 			RefreshFirstPersonRenderers();
 		}
 
@@ -363,7 +366,8 @@ namespace TPSBR
 			if (_firstPerson == true && _thirdPersonView.CameraTransformHead != null)
 			{
 				Quaternion lookRot = _thirdPersonView.CameraHandle != null ? _thirdPersonView.CameraHandle.rotation : transform.rotation;
-				Vector3 eyePos = _thirdPersonView.CameraTransformHead.position + lookRot * _firstPersonEyeOffset;
+				Quaternion yawRot  = Quaternion.Euler(0.0f, transform.eulerAngles.y, 0.0f);
+				Vector3 eyePos     = _thirdPersonView.CameraTransformHead.position + yawRot * _firstPersonEyeOffset;
 				return new TransformData(eyePos, Vector3.zero, lookRot);
 			}
 
@@ -407,7 +411,7 @@ namespace TPSBR
 				foreach (var r in GetComponentsInChildren<Renderer>(true))
 				{
 					string lower = r.name.ToLower();
-					if (lower.Contains("head") || lower.Contains("hat") || lower.Contains("helmet") || lower.Contains("hair") || lower.Contains("mask") || lower.Contains("glasses") || lower.Contains("screw"))
+					if (lower.Contains("head") || lower.Contains("hat") || lower.Contains("helmet") || lower.Contains("hair") || lower.Contains("mask") || lower.Contains("glasses") || lower.Contains("screw") || lower.Contains("pack") || lower.Contains("backpack") || lower.Contains("visor") || lower.Contains("caruncula") || lower.Contains("eyes") || lower.Contains("teeth"))
 					{
 						_headRenderers.Add(r);
 					}
@@ -418,7 +422,30 @@ namespace TPSBR
 			{
 				if (r != null)
 				{
+					r.enabled = !_firstPerson;
 					r.shadowCastingMode = _firstPerson ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
+				}
+			}
+
+			if (_thirdPersonView.HeadTransform != null)
+			{
+				_thirdPersonView.HeadTransform.localScale = _firstPerson ? Vector3.zero : Vector3.one;
+			}
+		}
+
+		private void LateUpdate()
+		{
+			if (_agent != null && _agent.HasInputAuthority == true)
+			{
+				if (_thirdPersonView.HeadTransform != null)
+				{
+					_thirdPersonView.HeadTransform.localScale = _firstPerson ? Vector3.zero : Vector3.one;
+				}
+
+				if (_firstPersonRenderersRefreshed == false)
+				{
+					RefreshFirstPersonRenderers();
+					_firstPersonRenderersRefreshed = true;
 				}
 			}
 		}
