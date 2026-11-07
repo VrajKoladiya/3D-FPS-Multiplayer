@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 972792bceda58364d9e638b36ffb5a74
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 4890085278179872738
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 164492
+  packageName: Abandoned Factory Buildings - Day/Night Scene
+  packageVersion: 1.7
+  assetPath: Assets/ScansFactory/AbandonedFactory_HDRP/Demo/Overview_HDRPSettings.lighting
+  uploadId: 949818
