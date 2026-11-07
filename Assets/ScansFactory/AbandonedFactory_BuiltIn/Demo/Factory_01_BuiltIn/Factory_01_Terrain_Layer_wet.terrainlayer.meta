@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: c1f37b87c6e122940a66be015db100cd
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 8574412962073106934
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 164492
+  packageName: Abandoned Factory Buildings - Day/Night Scene
+  packageVersion: 1.7
+  assetPath: Assets/ScansFactory/AbandonedFactory_BuiltIn/Demo/Factory_01_BuiltIn/Factory_01_Terrain_Layer_wet.terrainlayer
+  uploadId: 949818
