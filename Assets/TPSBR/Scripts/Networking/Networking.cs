@@ -254,7 +254,7 @@ namespace TPSBR
 			ValidateMultiPeers(_currentSession.GamePeers);
 		}
 
-		private IEnumerator ConnectPeerCoroutine(GamePeer peer, float connectionTimeout = 10f, float loadTimeout = 45f)
+		private IEnumerator ConnectPeerCoroutine(GamePeer peer, float connectionTimeout = 30f, float loadTimeout = 45f)
 		{
 			peer.Loaded = true;
 

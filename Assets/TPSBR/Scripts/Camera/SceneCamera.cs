@@ -29,7 +29,7 @@ namespace TPSBR
 
 			if (_camera != null)
 			{
-				_camera.nearClipPlane = 0.08f;
+				_camera.nearClipPlane = 0.03f;
 			}
 
 			_cameraCullingMask = _camera.cullingMask;

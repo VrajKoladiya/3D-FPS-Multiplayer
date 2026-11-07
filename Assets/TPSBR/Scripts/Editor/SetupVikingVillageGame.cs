@@ -49,8 +49,6 @@ namespace TPSBR.Editor
 		[MenuItem("TPSBR/Build Windows Standalone Game", false, 101)]
 		public static void BuildWindowsStandalone()
 		{
-			RunSetup();
-
 			string buildDir = "Build/Window";
 			if (!System.IO.Directory.Exists(buildDir))
 			{
@@ -59,27 +57,22 @@ namespace TPSBR.Editor
 
 			string exePath = System.IO.Path.Combine(buildDir, "CyberStrike.exe");
 
-			var scenes = new string[]
+			var sceneList = new System.Collections.Generic.List<string>();
+			foreach (var scene in EditorBuildSettings.scenes)
 			{
-				"Assets/TPSBR/Scenes/Loader.unity",
-				"Assets/TPSBR/Scenes/Menu.unity",
-				"Assets/TPSBR/Scenes/LoadingScene.unity",
-				"Assets/TPSBR/Scenes/Game.unity",
-				"Assets/TPSBR/Scenes/GameplayUI.unity",
-				"Assets/TPSBR/Scenes/GenArea5.unity",
-				"Assets/TPSBR/Scenes/GenArea2.unity",
-				"Assets/TPSBR/Scenes/GenArea3.unity",
-				"Assets/TPSBR/Scenes/GenArea7.unity",
-				"Assets/Viking Village/Scenes/The_Viking_Village.unity"
-			};
+				if (scene.enabled && !string.IsNullOrEmpty(scene.path))
+				{
+					sceneList.Add(scene.path);
+				}
+			}
 
 			BuildPlayerOptions buildPlayerOptions = new BuildPlayerOptions();
-			buildPlayerOptions.scenes = scenes;
+			buildPlayerOptions.scenes = sceneList.ToArray();
 			buildPlayerOptions.locationPathName = exePath;
 			buildPlayerOptions.target = BuildTarget.StandaloneWindows64;
 			buildPlayerOptions.options = BuildOptions.None;
 
-			Debug.Log($"[Build] Starting StandaloneWindows64 build to {exePath}...");
+			Debug.Log($"[Build] Starting StandaloneWindows64 build with {sceneList.Count} scenes to {exePath}...");
 			var report = BuildPipeline.BuildPlayer(buildPlayerOptions);
 			Debug.Log($"[Build] Result: {report.summary.result}, Errors: {report.summary.totalErrors}, Warnings: {report.summary.totalWarnings}");
 		}

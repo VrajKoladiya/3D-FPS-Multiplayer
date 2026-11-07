@@ -187,7 +187,9 @@ namespace TPSBR
 
 				if (_playerDataSent == false && Runner.IsForward == true && Context.PlayerData != null)
 				{
-					RPC_SendPlayerData(Context.PeerUserID, Context.PlayerData.Nickname, Context.PlayerData.AgentPrefab);
+					string uid = Context.PeerUserID.HasValue() ? Context.PeerUserID : System.Guid.NewGuid().ToString();
+					string nick = Context.PlayerData.Nickname.HasValue() ? Context.PlayerData.Nickname : "Player";
+					RPC_SendPlayerData(uid, nick, Context.PlayerData.AgentPrefab);
 					_playerDataSent = true;
 				}
 			}
