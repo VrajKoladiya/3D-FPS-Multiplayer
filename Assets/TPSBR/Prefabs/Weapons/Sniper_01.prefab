@@ -91,16 +91,28 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 2817010484915668333, guid: 8eacd0aa9ca52034fbbe47c975d739c1, type: 3}
+      propertyPath: _cadence
+      value: 75
+      objectReference: {fileID: 0}
+    - target: {fileID: 2817010484915668333, guid: 8eacd0aa9ca52034fbbe47c975d739c1, type: 3}
       propertyPath: _weaponID
       value: Weapons.Sniper_01
       objectReference: {fileID: 0}
     - target: {fileID: 2817010484915668333, guid: 8eacd0aa9ca52034fbbe47c975d739c1, type: 3}
       propertyPath: _displayName
-      value: Schmidt
+      value: Schmidt .50 Cal
       objectReference: {fileID: 0}
     - target: {fileID: 2817010484915668333, guid: 8eacd0aa9ca52034fbbe47c975d739c1, type: 3}
       propertyPath: _nameShortcut
-      value: SCHM
+      value: AWP50
+      objectReference: {fileID: 0}
+    - target: {fileID: 2817010484915668333, guid: 8eacd0aa9ca52034fbbe47c975d739c1, type: 3}
+      propertyPath: _maxMagazineAmmo
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2817010484915668333, guid: 8eacd0aa9ca52034fbbe47c975d739c1, type: 3}
+      propertyPath: _damageMultiplier
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 2817010484915668333, guid: 8eacd0aa9ca52034fbbe47c975d739c1, type: 3}
       propertyPath: _recoilAimMultiplier

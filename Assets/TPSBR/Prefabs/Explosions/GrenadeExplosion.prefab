@@ -52,10 +52,10 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 264
   _hitType: 3
-  _innerRadius: 1.5
-  _outerRadius: 13
-  _innerHitValue: 120
-  _outerHitValue: 0
+  _innerRadius: 2.5
+  _outerRadius: 10
+  _innerHitValue: 140
+  _outerHitValue: 35
   _useBodyPartMultipliers: 0
   _despawnDelay: 4
   _effectRoot: {fileID: 0}

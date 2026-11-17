@@ -783,6 +783,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1498289792267889729}
   - component: {fileID: 4767854552051709499}
+  - component: {fileID: -7628087094921000005}
   m_Layer: 0
   m_Name: TheHeretic_Model
   m_TagString: Untagged
@@ -837,6 +838,30 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &-7628087094921000005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2270146316984710907}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7f919c3f89fadf4194f92150592c14b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TPSBR.MenuAgentPoseModifier
+  _rightSpread: 4.8
+  _rightBack: 4
+  _rightElbow: 6
+  _rightWristUp: -14
+  _rightWristForward: 8
+  _leftSpread: -2.8
+  _leftBack: 2.5
+  _leftElbow: -4
+  _leftWristUp: 12
+  _leftWristForward: -6
+  _rightCurlMultiplier: 1
+  _leftCurlMultiplier: 1
 --- !u!1 &2290177302872804914
 GameObject:
   m_ObjectHideFlags: 0

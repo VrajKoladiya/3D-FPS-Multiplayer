@@ -35,6 +35,8 @@ namespace TPSBR.UI
 		[SerializeField]
 		private UIJetpack _jetpack;
 		[SerializeField]
+		private UICompass _compass;
+		[SerializeField]
 		private UIButton _menuButton;
 
 		[Header("Gameplay Modes")]
@@ -151,6 +153,12 @@ namespace TPSBR.UI
 
 			if (_localAgent == null)
 				return;
+
+			if (_compass != null)
+			{
+				float heading = (Context.Camera != null && Context.Camera.Camera != null) ? Context.Camera.Camera.transform.eulerAngles.y : _localAgent.transform.eulerAngles.y;
+				_compass.UpdateCompass(heading);
+			}
 
 			_health.UpdateHealth(_localAgent.Health);
 			_effects.UpdateEffects(_localAgent);
@@ -280,6 +288,7 @@ namespace TPSBR.UI
 			_spectatingGroup.SetActive(isLocalPlayer == false);
 			_jetpack.SetActive(true);
 			_weapons.SetActive(true);
+			if (_compass != null) _compass.SetActive(true);
 
 			_player.SetData(Context, player);
 
@@ -302,6 +311,7 @@ namespace TPSBR.UI
 			_effects.SetActive(false);
 			_spectatingGroup.SetActive(false);
 			_jetpack.SetActive(false);
+			if (_compass != null) _compass.SetActive(false);
 
 			if (_localAgent != null)
 			{
