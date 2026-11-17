@@ -20,6 +20,8 @@ namespace TPSBR
 		public NetworkPrefabRef AgentPrefab     => GetAgentPrefab();
 		public string           Nickname        { get { return _nickname; } set { _nickname = value; IsDirty = true; } }
 		public string           AgentID         { get { return _agentID; } set { _agentID = value; IsDirty = true; } }
+		public int              Coins           { get { return _coins > 0 ? _coins : 2500; } set { _coins = value; IsDirty = true; } }
+		public string           UnlockedAgents  { get { return _unlockedAgents.HasValue() ? _unlockedAgents : "Agent.Marine"; } set { _unlockedAgents = value; IsDirty = true; } }
 
 		public bool             IsDirty         { get; private set; }
 
@@ -31,6 +33,10 @@ namespace TPSBR
 		private string _nickname;
 		[SerializeField]
 		private string _agentID;
+		[SerializeField]
+		private int _coins = 2500;
+		[SerializeField]
+		private string _unlockedAgents = "Agent.Marine";
 
 		[SerializeField]
 		private bool _isLocked;
@@ -45,6 +51,35 @@ namespace TPSBR
 		}
 
 		// PUBLIC METHODS
+
+		public bool IsAgentUnlocked(string agentID)
+		{
+			if (agentID.HasValue() == false)
+				return false;
+			if (agentID == "Agent.Marine")
+				return true;
+			return UnlockedAgents.Contains(agentID);
+		}
+
+		public void UnlockAgent(string agentID)
+		{
+			if (IsAgentUnlocked(agentID) == true)
+				return;
+			UnlockedAgents = $"{UnlockedAgents},{agentID}";
+		}
+
+		public bool SpendCoins(int amount)
+		{
+			if (Coins < amount)
+				return false;
+			Coins -= amount;
+			return true;
+		}
+
+		public void AddCoins(int amount)
+		{
+			Coins += amount;
+		}
 
 		public void ClearDirty()
 		{

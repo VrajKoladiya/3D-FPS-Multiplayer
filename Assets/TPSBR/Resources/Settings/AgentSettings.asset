@@ -38,8 +38,7 @@ MonoBehaviour:
     _displayName: Vanguard
     _description: Commander of the Frontline Tactical Strike Unit. Heavily armored
       in state-of-the-art ballistic composite plates and equipped with tactical recon
-      optics, Vanguard excels in breaching enemy fortifications and holding the line
-      under relentless fire.
+      optics.
     _icon: {fileID: 21300000, guid: f1b8a53018294a5e93c126d4a0b27e11, type: 3}
     _agentPrefab:
       RawGuidValue: a1b2c3d4e5f60718293a4b5c6d7e8f90
@@ -48,9 +47,17 @@ MonoBehaviour:
     _displayName: Exo Gray
     _description: A next-generation cybernetic operative fused with a high-strength
       titanium exosuit. Equipped with neural-link battle reflexes and hyper-dense
-      armor weaving, Exo Gray dominates close-quarters and tactical engagements with
-      lethal efficiency.
+      armor weaving.
     _icon: {fileID: 21300000, guid: e4c92b8027154d89a74281f6c3d98a22, type: 3}
     _agentPrefab:
       RawGuidValue: d4e5f60718293a4b5c6d7e8f90a1b2c3
     _menuAgentPrefab: {fileID: 8624728871365813757, guid: b3e819a029384cf281a7d4e5f6029c44, type: 3}
+  - _id: Agent.TheHeretic
+    _displayName: The Heretic
+    _description: Cinematic ultra-realistic digital operative. Battle-hardened survivor
+      equipped with high-tech tactical gear, tactical sidearm holster, and elite
+      combat intuition.
+    _icon: {fileID: 21300000, guid: 731ef1295da73e54a9baa0e8f9fe367a, type: 3}
+    _agentPrefab:
+      RawGuidValue: 238d2d3218cad7b448a8e24b19a144f9
+    _menuAgentPrefab: {fileID: 4750917248731039542, guid: a52d058d5a2d1544d8f943f0c100fcb5, type: 3}

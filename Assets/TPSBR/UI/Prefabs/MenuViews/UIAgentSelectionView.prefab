@@ -37,7 +37,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 50, y: -40}
-  m_SizeDelta: {x: 230, y: 220}
+  m_SizeDelta: {x: 320, y: 230}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &3634767732174975957
 CanvasRenderer:
@@ -82,10 +82,10 @@ MonoBehaviour:
   m_ChildAlignment: 0
   m_StartCorner: 0
   m_StartAxis: 0
-  m_CellSize: {x: 100, y: 100}
-  m_Spacing: {x: 15, y: 15}
+  m_CellSize: {x: 95, y: 95}
+  m_Spacing: {x: 10, y: 10}
   m_Constraint: 1
-  m_ConstraintCount: 2
+  m_ConstraintCount: 3
 --- !u!1 &31067881709518094
 GameObject:
   m_ObjectHideFlags: 0

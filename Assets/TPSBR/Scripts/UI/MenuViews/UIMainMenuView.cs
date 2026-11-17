@@ -10,6 +10,8 @@ namespace TPSBR.UI
 		[SerializeField]
 		private UIButton _playButton;
 		[SerializeField]
+		private UIButton _shopButton;
+		[SerializeField]
 		private UIButton _settingsButton;
 		[SerializeField]
 		private UIButton _creditsButton;
@@ -46,6 +48,7 @@ namespace TPSBR.UI
 
 			_settingsButton.onClick.AddListener(OnSettingsButton);
 			_playButton.onClick.AddListener(OnPlayButton);
+			if (_shopButton != null) _shopButton.onClick.AddListener(OnShopButton);
 			_creditsButton.onClick.AddListener(OnCreditsButton);
 			_changeNicknameButton.onClick.AddListener(OnChangeNicknameButton);
 			_quitButton.onClick.AddListener(OnQuitButton);
@@ -58,6 +61,7 @@ namespace TPSBR.UI
 		{
 			_settingsButton.onClick.RemoveListener(OnSettingsButton);
 			_playButton.onClick.RemoveListener(OnPlayButton);
+			if (_shopButton != null) _shopButton.onClick.RemoveListener(OnShopButton);
 			_creditsButton.onClick.RemoveListener(OnCreditsButton);
 			_changeNicknameButton.onClick.RemoveListener(OnChangeNicknameButton);
 			_quitButton.onClick.RemoveListener(OnQuitButton);
@@ -106,6 +110,16 @@ namespace TPSBR.UI
 		private void OnPlayButton()
 		{
 			Open<UIMultiplayerView>();
+		}
+
+		private void OnShopButton()
+		{
+			var shopView = Open<UIShopView>();
+			if (shopView != null)
+			{
+				shopView.BackView = this;
+			}
+			Close();
 		}
 
 		private void OnCreditsButton()
