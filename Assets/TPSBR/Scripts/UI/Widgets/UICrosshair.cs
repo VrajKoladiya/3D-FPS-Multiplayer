@@ -25,9 +25,13 @@ namespace TPSBR.UI
 
 		[Header("Audio")]
 		[SerializeField]
-		private AudioSetup _hitPerformed;
+		private AudioSetup _hitPerformed = new AudioSetup();
 		[SerializeField]
-		private AudioSetup _criticalHitPerformed;
+		private AudioSetup _criticalHitPerformed = new AudioSetup();
+		[SerializeField]
+		private AudioSetup _shieldHitPerformed = new AudioSetup();
+		[SerializeField]
+		private AudioSetup _shieldBreakPerformed = new AudioSetup();
 
 		[Header("Hit Feedback")]
 		[SerializeField]
@@ -56,7 +60,22 @@ namespace TPSBR.UI
 
 		public void HitPerformed(HitData hitData)
 		{
-			PlayEffect(hitData.IsCritical == true ? _criticalHitPerformed : _hitPerformed);
+			if (hitData.IsShieldBreak == true && _shieldBreakPerformed != null && _shieldBreakPerformed.Clips != null && _shieldBreakPerformed.Clips.Length > 0)
+			{
+				PlayEffect(_shieldBreakPerformed);
+			}
+			else if (hitData.IsCritical == true && _criticalHitPerformed != null && _criticalHitPerformed.Clips != null && _criticalHitPerformed.Clips.Length > 0)
+			{
+				PlayEffect(_criticalHitPerformed);
+			}
+			else if (hitData.IsShield == true && _shieldHitPerformed != null && _shieldHitPerformed.Clips != null && _shieldHitPerformed.Clips.Length > 0)
+			{
+				PlayEffect(_shieldHitPerformed);
+			}
+			else
+			{
+				PlayEffect(_hitPerformed);
+			}
 
 			var hitGroup = hitData.IsFatal == true ? _fatalHitGroup : (hitData.IsCritical == true ? _criticalHitGroup : _hitGroup);
 			if (hitGroup == null) return;
@@ -64,10 +83,11 @@ namespace TPSBR.UI
 			DOTween.Kill(hitGroup);
 			DOTween.Kill(hitGroup.transform);
 
-			// Instant hitmarker pop with scale punch
+			// Instant hitmarker pop with scale punch (larger for crits and shield break)
+			float punchScale = hitData.IsShieldBreak ? 1.6f : (hitData.IsCritical ? 1.45f : 1.3f);
 			hitGroup.alpha = 1f;
-			hitGroup.transform.localScale = Vector3.one * 1.3f;
-			hitGroup.transform.DOScale(1f, 0.06f).SetEase(Ease.OutQuad);
+			hitGroup.transform.localScale = Vector3.one * punchScale;
+			hitGroup.transform.DOScale(1f, 0.07f).SetEase(Ease.OutQuad);
 
 			// Snappy fade out
 			hitGroup.DOFade(0f, _hitGroupFadeOutDuration).SetDelay(0.08f).SetEase(Ease.InQuad);

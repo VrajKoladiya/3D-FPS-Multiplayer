@@ -1073,7 +1073,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5990956033835523603, guid: c17b47fcacdfc8d4b80809005a2b2555, type: 3}
       propertyPath: NetworkedBehaviours.Array.size
-      value: 11
+      value: 12
       objectReference: {fileID: 0}
     - target: {fileID: 5990956033835523603, guid: c17b47fcacdfc8d4b80809005a2b2555, type: 3}
       propertyPath: 'NetworkedBehaviours.Array.data[1]'
@@ -1303,6 +1303,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 9046183259892481614, guid: c17b47fcacdfc8d4b80809005a2b2555, type: 3}
+      propertyPath: _shieldHit
+      value: 
+      objectReference: {fileID: 1094116214529468862, guid: a1d88852487c0204dabd0d6bdc29568f, type: 3}
+    - target: {fileID: 9046183259892481614, guid: c17b47fcacdfc8d4b80809005a2b2555, type: 3}
+      propertyPath: _shieldBreakHit
+      value: 
+      objectReference: {fileID: 5726566539286128386, guid: a95a209d2aea73c439b1d40850e6c301, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:

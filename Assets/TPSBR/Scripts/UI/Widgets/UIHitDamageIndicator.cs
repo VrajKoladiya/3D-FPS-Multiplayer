@@ -36,12 +36,14 @@ namespace TPSBR.UI
 			{
 				var pending = _pendingHits[i];
 
-				// Try to merge hit data
+				// Try to merge hit data for same target in the same frame
 				if (pending.Target == hitData.Target && pending.Target != null)
 				{
-					pending.Amount     += hitData.Amount;
-					pending.IsFatal    |= hitData.IsFatal;
-					pending.IsCritical |= hitData.IsCritical;
+					pending.Amount        += hitData.Amount;
+					pending.IsFatal       |= hitData.IsFatal;
+					pending.IsCritical    |= hitData.IsCritical;
+					pending.IsShield      |= hitData.IsShield;
+					pending.IsShieldBreak |= hitData.IsShieldBreak;
 
 					_pendingHits[i] = pending;
 					return;
@@ -98,24 +100,25 @@ namespace TPSBR.UI
 			if (hitItem == null)
 			{
 				hitItem = Instantiate(hitData.IsFatal == true ? _fatalItem : (hitData.IsCritical == true ? _critItem : _hitItem));
-				hitItem.transform.SetParent(_hitItem.transform.parent);
+				hitItem.transform.SetParent(_hitItem.transform.parent, false);
 			}
 
 			activeItems.Add(hitItem);
 
 			var hitPosition = hitData.Position;
-			if (hitData.Target != null)
+			if (hitPosition == Vector3.zero && hitData.Target != null)
 			{
 				hitPosition = hitData.Target.HitPivot.position;
 			}
 
-			hitItem.Activate(hitData.Amount, hitPosition);
+			hitItem.Activate(hitData, hitPosition);
 			hitItem.SetActive(true);
 			hitItem.transform.SetAsLastSibling();
 		}
 
 		private void UpdateActiveItems(List<UIHitDamageIndicatorItem> activeItems, List<UIHitDamageIndicatorItem> inactiveItems)
 		{
+			float dt = Time.deltaTime;
 			for (int i = activeItems.Count; i --> 0;)
 			{
 				var item = activeItems[i];
@@ -127,15 +130,39 @@ namespace TPSBR.UI
 					continue;
 				}
 
-				item.transform.position = GetUIPosition(item.WorldPosition);
+				item.UpdateFloat(dt);
+
+				if (TryGetUIPosition(item.WorldPosition, out Vector3 uiPos))
+				{
+					item.transform.position = uiPos;
+					if (item.CanvasGroup != null) item.CanvasGroup.gameObject.SetActive(true);
+				}
+				else
+				{
+					// Behind camera
+					if (item.CanvasGroup != null) item.CanvasGroup.gameObject.SetActive(false);
+				}
 			}
 		}
 
-		private Vector3 GetUIPosition(Vector3 worldPosition)
+		private bool TryGetUIPosition(Vector3 worldPosition, out Vector3 uiPosition)
 		{
-			var screenPoint = Context.Camera.Camera.WorldToScreenPoint(worldPosition);
-			RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvasRectTransform, screenPoint, _canvas.worldCamera, out Vector2 screenPosition);
-			return _canvasRectTransform.TransformPoint(screenPosition);
+			uiPosition = Vector3.zero;
+			if (Context == null || Context.Camera == null || Context.Camera.Camera == null)
+				return false;
+
+			var cam = Context.Camera.Camera;
+			var screenPoint = cam.WorldToScreenPoint(worldPosition);
+			if (screenPoint.z <= 0.05f)
+				return false; // Behind camera plane
+
+			if (RectTransformUtility.ScreenPointToLocalPointInRectangle(_canvasRectTransform, screenPoint, _canvas.worldCamera, out Vector2 screenPosition))
+			{
+				uiPosition = _canvasRectTransform.TransformPoint(screenPosition);
+				return true;
+			}
+
+			return false;
 		}
 	}
 }

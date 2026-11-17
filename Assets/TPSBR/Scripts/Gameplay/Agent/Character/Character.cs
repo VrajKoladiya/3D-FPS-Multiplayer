@@ -281,6 +281,17 @@ namespace TPSBR
 			}
 
 			_targetFOV = _characterController.Data.Aim == true ? aimFOV : _defaultFOV;
+			if (_agent.AdvancedMovement != null && _characterController.Data.Aim == false)
+			{
+				if (_agent.AdvancedMovement.IsSprinting == true)
+				{
+					_targetFOV += 4.5f;
+				}
+				else if (_agent.AdvancedMovement.IsSliding == true)
+				{
+					_targetFOV += 6.0f;
+				}
+			}
 			_camera.Camera.fieldOfView = Mathf.Lerp(_camera.Camera.fieldOfView, _targetFOV, _fovChangeSpeed * Time.deltaTime);
 
 			if (_firstPerson == true && _thirdPersonView.CameraTransformHead != null)
@@ -427,6 +438,27 @@ namespace TPSBR
 
 					dynamicOffset.x += bobX;
 					dynamicOffset.y += bobY;
+				}
+
+				if (_agent != null && _agent.AdvancedMovement != null)
+				{
+					// Slide camera dip and roll tilt
+					float slideProgress = _agent.AdvancedMovement.SlideCameraProgress;
+					if (slideProgress > 0.005f)
+					{
+						dynamicOffset.y -= 0.42f * slideProgress;
+						dynamicOffset.z += 0.08f * slideProgress;
+						lookRot *= Quaternion.Euler(1.5f * slideProgress, 0f, -2.5f * slideProgress);
+					}
+
+					// Mantle camera pull-up arc
+					float mantleProgress = _agent.AdvancedMovement.MantleCameraProgress;
+					if (mantleProgress > 0.005f)
+					{
+						dynamicOffset.y += _agent.AdvancedMovement.GetMantleCameraVerticalOffset();
+						dynamicOffset.z += 0.12f * Mathf.Sin(mantleProgress * Mathf.PI);
+						lookRot *= Quaternion.Euler(-3.0f * Mathf.Sin(mantleProgress * Mathf.PI), 0f, 0f);
+					}
 				}
 
 				Vector3 eyePos = _thirdPersonView.CameraTransformHead.position + yawRot * dynamicOffset;

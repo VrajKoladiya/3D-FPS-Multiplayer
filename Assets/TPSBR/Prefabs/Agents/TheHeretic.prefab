@@ -1190,6 +1190,22 @@ PrefabInstance:
       propertyPath: SortKey
       value: 4221273077
       objectReference: {fileID: 0}
+    - target: {fileID: 115746968317296794, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
+      propertyPath: NetworkedBehaviours.Array.size
+      value: 14
+      objectReference: {fileID: 0}
+    - target: {fileID: 115746968317296794, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
+      propertyPath: 'NetworkedBehaviours.Array.data[11]'
+      value: 
+      objectReference: {fileID: 7894242075051183426}
+    - target: {fileID: 115746968317296794, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
+      propertyPath: 'NetworkedBehaviours.Array.data[12]'
+      value: 
+      objectReference: {fileID: 3439377924557939186}
+    - target: {fileID: 115746968317296794, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
+      propertyPath: 'NetworkedBehaviours.Array.data[13]'
+      value: 
+      objectReference: {fileID: 7475045322973113796}
     - target: {fileID: 2916103335147620007, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -1280,7 +1296,10 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4823040325031904014, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2004477507756974423}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4282139267378355678, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7475045322973113796}
   m_SourcePrefab: {fileID: 100100000, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
 --- !u!4 &526490974154683189 stripped
 Transform:
@@ -1362,6 +1381,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7378911534767013077, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
   m_PrefabInstance: {fileID: 5373405112662394840}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &3439377924557939186 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: -1933956818890250710, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
+  m_PrefabInstance: {fileID: 5373405112662394840}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8214316694501595654}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f532f61fa95bb446bd8d18be18584dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TPSBR.AgentAdvancedMovement
 --- !u!4 &3514560303829210345 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8814690725828449073, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
@@ -1502,6 +1532,48 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3396628373943232308, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
   m_PrefabInstance: {fileID: 5373405112662394840}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7894242075051183426 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2819200785611279002, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
+  m_PrefabInstance: {fileID: 5373405112662394840}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8214316694501595654}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f532f61fa95bb446bd8d18be18584dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TPSBR.AgentAdvancedMovement
+--- !u!1 &8214316694501595654 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4282139267378355678, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
+  m_PrefabInstance: {fileID: 5373405112662394840}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7475045322973113796
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8214316694501595654}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f532f61fa95bb446bd8d18be18584dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TPSBR.AgentAdvancedMovement
+  _slideBoostSpeed: 14.5
+  _slideDuration: 0.85
+  _slideMinSpeedToStart: 3.5
+  _slideCooldownTime: 0.5
+  _slideCrouchHeight: 1.1
+  _normalStandingHeight: 1.8
+  _slideJumpImpulseMultiplier: 1.15
+  _mantleDuration: 0.35
+  _mantleMinHeight: 0.85
+  _mantleMaxHeight: 2.25
+  _mantleForwardReach: 1.1
+  _slideAudioClip: {fileID: 8300000, guid: 954d0f49ba8414d4cac997649b78975e, type: 3}
+  _mantleAudioClip: {fileID: 8300000, guid: 7ec7208f7d92fa64e96f1ce2e9435b3c, type: 3}
+  _audioSource: {fileID: 0}
 --- !u!4 &8255434154368269207 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4036099262763629647, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}

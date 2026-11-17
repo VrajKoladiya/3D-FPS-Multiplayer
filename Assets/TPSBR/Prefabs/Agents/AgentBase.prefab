@@ -4977,6 +4977,7 @@ GameObject:
   - component: {fileID: 2084853432409141758}
   - component: {fileID: 3227591614157517285}
   - component: {fileID: 42101657442118405}
+  - component: {fileID: -747384602942598125}
   m_Layer: 8
   m_Name: AgentBase
   m_TagString: Untagged
@@ -5037,6 +5038,7 @@ MonoBehaviour:
   - {fileID: 6942872777585290701}
   - {fileID: 4264704789929423561}
   - {fileID: 2084853432409141758}
+  - {fileID: -747384602942598125}
   ForceRemoteRenderTimeframe: 0
 --- !u!114 &8106659039670942066
 MonoBehaviour:
@@ -5141,6 +5143,13 @@ MonoBehaviour:
     LeftFoot: {fileID: 0}
     RightFoot: {fileID: 0}
   _cameraChangeDuration: 0.15
+  _firstPerson: 1
+  _firstPersonEyeOffset: {x: 0, y: 0.05, z: 0.1}
+  _neckLeverRadius: 0.1
+  _lookDownForwardBoost: 0.42
+  _enableProceduralSway: 1
+  _swayAmount: 0.012
+  _bobAmount: 0.02
   _defaultFOV: 60
   _aimFOV: 35
   _fovChangeSpeed: 20
@@ -5238,6 +5247,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _hit: {fileID: 3886077773195258213, guid: 66fa5978c1677c846a35b015f584a286, type: 3}
   _criticalHit: {fileID: 3886077773195258213, guid: e9bd4aca15b345a4a91c0cccedb60506, type: 3}
+  _shieldHit: {fileID: 0}
+  _shieldBreakHit: {fileID: 0}
   _soundEffects:
   - {fileID: 1529245550557604698}
   - {fileID: 8348128265922757020}
@@ -5452,6 +5463,32 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _target: {fileID: 7479170632602112611}
   _enableLogs: 1
+--- !u!114 &-747384602942598125
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7625200539080901463}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f532f61fa95bb446bd8d18be18584dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TPSBR.AgentAdvancedMovement
+  _slideBoostSpeed: 14.5
+  _slideDuration: 0.85
+  _slideMinSpeedToStart: 3.5
+  _slideCooldownTime: 0.5
+  _slideCrouchHeight: 1.1
+  _normalStandingHeight: 1.8
+  _slideJumpImpulseMultiplier: 1.15
+  _mantleDuration: 0.35
+  _mantleMinHeight: 0.85
+  _mantleMaxHeight: 2.25
+  _mantleForwardReach: 1.1
+  _slideAudioClip: {fileID: 8300000, guid: 954d0f49ba8414d4cac997649b78975e, type: 3}
+  _mantleAudioClip: {fileID: 8300000, guid: 7ec7208f7d92fa64e96f1ce2e9435b3c, type: 3}
+  _audioSource: {fileID: 0}
 --- !u!1 &8107021845495828554
 GameObject:
   m_ObjectHideFlags: 0

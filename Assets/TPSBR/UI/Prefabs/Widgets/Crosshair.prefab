@@ -1066,10 +1066,37 @@ MonoBehaviour:
     RepeatDelay: 0
   _criticalHitPerformed:
     Clips:
-    - {fileID: 8300000, guid: 26977920d3b2ecd45b4abd220a5500bd, type: 3}
-    Volume: 0.95
+    - {fileID: 8300000, guid: 858dd0172d7a2114f8f5335b57b1cb3f, type: 3}
+    - {fileID: 8300000, guid: c63bcea2968dcde48b884639b7f4cd73, type: 3}
+    Volume: 1.1
     PitchShift: 0.35
     MaxPitchChange: 0.05
+    Delay: 0
+    Loop: 0
+    FadeIn: 0
+    FadeOut: 0
+    Repeat: 0
+    RepeatPlayCount: 0
+    RepeatDelay: 0
+  _shieldHitPerformed:
+    Clips:
+    - {fileID: 8300000, guid: f88d8076debe6a942a5bd92f8848a034, type: 3}
+    Volume: 1
+    PitchShift: 0
+    MaxPitchChange: 0
+    Delay: 0
+    Loop: 0
+    FadeIn: 0
+    FadeOut: 0
+    Repeat: 0
+    RepeatPlayCount: 0
+    RepeatDelay: 0
+  _shieldBreakPerformed:
+    Clips:
+    - {fileID: 8300000, guid: ab5566d645f33384f841ab5ac060d1dd, type: 3}
+    Volume: 1.15
+    PitchShift: 0
+    MaxPitchChange: 0
     Delay: 0
     Loop: 0
     FadeIn: 0

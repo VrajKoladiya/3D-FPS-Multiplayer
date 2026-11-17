@@ -10,6 +10,10 @@ namespace TPSBR
 		private GameObject _hit;
 		[SerializeField]
 		private GameObject _criticalHit;
+		[SerializeField]
+		private GameObject _shieldHit;
+		[SerializeField]
+		private GameObject _shieldBreakHit;
 
 		[SerializeField]
 		private AudioEffect[] _soundEffects;
@@ -53,7 +57,24 @@ namespace TPSBR
 			if (hit.Position == Vector3.zero)
 				return;
 
-			var hitPrefab = hit.IsCritical == true ? _criticalHit : _hit;
+			GameObject hitPrefab;
+			if (hit.IsShieldBreak == true && _shieldBreakHit != null)
+			{
+				hitPrefab = _shieldBreakHit;
+			}
+			else if (hit.IsShield == true && _shieldHit != null)
+			{
+				hitPrefab = _shieldHit;
+			}
+			else if (hit.IsCritical == true)
+			{
+				hitPrefab = _criticalHit;
+			}
+			else
+			{
+				hitPrefab = _hit;
+			}
+
 			SpawnHit(hitPrefab, hit.Position, hit.Normal);
 		}
 

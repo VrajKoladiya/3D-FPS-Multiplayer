@@ -10,6 +10,9 @@ namespace TPSBR
 		public PlayerRef  Instigator;
 
 		public EHitAction Action           { get { return (EHitAction)_actionAndDamage.GetByte(0); }                       set { _actionAndDamage.SetByte(0, (byte)value); } }
+		public bool       IsCritical       { get { return _actionAndDamage.IsBitSet(8); }                                  set { _actionAndDamage.SetBit(8, value); } }
+		public bool       IsShield         { get { return _actionAndDamage.IsBitSet(9); }                                  set { _actionAndDamage.SetBit(9, value); } }
+		public bool       IsShieldBreak    { get { return _actionAndDamage.IsBitSet(10); }                                 set { _actionAndDamage.SetBit(10, value); } }
 		public float      Damage           { get { return _actionAndDamage.GetUShort(16) * DAMAGE_PRECISION; }             set { _actionAndDamage.SetUShort(16, (ushort)Mathf.Clamp(Mathf.RoundToInt(value / DAMAGE_PRECISION), 0, ushort.MaxValue)); } }
 		public Vector3    RelativePosition { get { return NetworkCompression.UnpackOffset(_relativePosition, BODY_RANGE); } set { _relativePosition = NetworkCompression.PackOffset(value, BODY_RANGE); } }
 		public Vector3    Direction        { get { return NetworkCompression.UnpackDirection(_direction); }                set { _direction = NetworkCompression.PackDirection(value); } }
@@ -174,9 +177,20 @@ namespace TPSBR
 			if (IsAlive == false)
 				return;
 
+			float previousShield = CurrentShield;
+
 			if (hit.Action == EHitAction.Damage)
 			{
 				hit.Amount = ApplyDamage(hit.Amount);
+
+				if (previousShield > 0f)
+				{
+					hit.IsShield = true;
+					if (CurrentShield <= 0f)
+					{
+						hit.IsShieldBreak = true;
+					}
+				}
 			}
 			else if (hit.Action == EHitAction.Heal)
 			{
@@ -206,6 +220,9 @@ namespace TPSBR
 			{
 				Action           = hit.Action,
 				Damage           = hit.Amount,
+				IsCritical       = hit.IsCritical,
+				IsShield         = hit.IsShield,
+				IsShieldBreak    = hit.IsShieldBreak,
 				Direction        = hit.Direction,
 				RelativePosition = hit.Position != Vector3.zero ? hit.Position - transform.position : Vector3.zero,
 				Instigator       = hit.InstigatorRef,
@@ -269,6 +286,9 @@ namespace TPSBR
 				{
 					Action        = bodyHitData.Action,
 					Amount        = bodyHitData.Damage,
+					IsCritical    = bodyHitData.IsCritical,
+					IsShield      = bodyHitData.IsShield,
+					IsShieldBreak = bodyHitData.IsShieldBreak,
 					Position      = transform.position + bodyHitData.RelativePosition,
 					Direction     = bodyHitData.Direction,
 					Normal        = -bodyHitData.Direction,

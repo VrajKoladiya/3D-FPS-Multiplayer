@@ -268,14 +268,21 @@ namespace TPSBR
 
 		private float GetMultiplier()
 		{
+			float multiplier = 0.95f;
+
 			switch (_weapons.CurrentWeaponSlot)
 			{
-				case 0: { return 1.0f;  }
-				case 1: { return 0.95f; }
-				case 2: { return 0.9f;  }
+				case 0: { multiplier = 1.0f;  break; }
+				case 1: { multiplier = 0.95f; break; }
+				case 2: { multiplier = 0.9f;  break; }
 			}
 
-			return 0.95f;
+			if (_agent != null && _agent.AdvancedMovement != null && _agent.AdvancedMovement.IsSprinting == true)
+			{
+				multiplier *= 1.30f;
+			}
+
+			return multiplier;
 		}
 	}
 }

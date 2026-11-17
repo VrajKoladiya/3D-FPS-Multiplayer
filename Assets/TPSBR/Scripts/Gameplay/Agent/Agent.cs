@@ -21,6 +21,8 @@ namespace TPSBR
 		public Jetpack           Jetpack      => _jetpack;
 		public AgentVFX          Effects      => _agentVFX;
 		public AgentInterestView InterestView => _interestView;
+		public AgentAdvancedMovement AdvancedMovement => _advancedMovement;
+		public float JumpPower => _jumpPower;
 
 		[Networked]
 		public NetworkBool LeftSide { get; private set; }
@@ -56,6 +58,7 @@ namespace TPSBR
 		private Health              _health;
 		private AgentVFX            _agentVFX;
 		private AgentInterestView   _interestView;
+		private AgentAdvancedMovement _advancedMovement;
 		private SortedUpdateInvoker _sortedUpdateInvoker;
 		private Quaternion          _cachedLookRotation;
 		private Quaternion          _cachedPitchRotation;
@@ -74,6 +77,7 @@ namespace TPSBR
 			_jetpack.OnSpawned(this);
 			_health.OnSpawned(this);
 			_agentVFX.OnSpawned(this);
+			if (_advancedMovement != null) { _advancedMovement.OnSpawned(this); }
 
 			if (ApplicationSettings.IsStrippedBatch == true)
 			{
@@ -112,6 +116,7 @@ namespace TPSBR
 			if (_jetpack  != null) { _jetpack.OnDespawned();  }
 			if (_health   != null) { _health.OnDespawned();   }
 			if (_agentVFX != null) { _agentVFX.OnDespawned(); }
+			if (_advancedMovement != null) { _advancedMovement.OnDespawned(); }
 		}
 
 		public void EarlyFixedUpdateNetwork()
@@ -123,6 +128,7 @@ namespace TPSBR
 			_weapons.OnFixedUpdate();
 			_jetpack.OnFixedUpdate();
 			_character.OnFixedUpdate();
+			if (_advancedMovement != null) { _advancedMovement.OnFixedUpdate(); }
 
 			Profiler.EndSample();
 		}
@@ -225,6 +231,7 @@ namespace TPSBR
 			_senses       = GetComponent<AgentSenses>();
 			_jetpack      = GetComponent<Jetpack>();
 			_interestView = GetComponent<AgentInterestView>();
+			_advancedMovement = GetComponent<AgentAdvancedMovement>();
 		}
 
 		// PRIVATE METHODS
@@ -256,9 +263,20 @@ namespace TPSBR
 
 			kcc.SetAim(input.Aim);
 
+			if (_advancedMovement != null && _advancedMovement.IsMantling == true)
+			{
+				SetLookRotation(kccFixedData, input.LookRotationDelta, _weapons.GetRecoil(), out Vector2 newRecoilMantling);
+				_weapons.SetRecoil(newRecoilMantling);
+				_agentInput.SetFixedInput(input, false);
+				return;
+			}
+
 			if (_agentInput.WasActivated(EGameplayInputAction.Jump, input) == true && _character.AnimationController.CanJump() == true)
 			{
-				kcc.Jump(Vector3.up * _jumpPower);
+				if (_advancedMovement == null || _advancedMovement.IsSliding == false)
+				{
+					kcc.Jump(Vector3.up * _jumpPower);
+				}
 			}
 
 			SetLookRotation(kccFixedData, input.LookRotationDelta, _weapons.GetRecoil(), out Vector2 newRecoil);
@@ -333,13 +351,22 @@ namespace TPSBR
 
 			SetLookRotation(kccFixedData, input.LookRotationDelta, _weapons.GetRecoil(), out Vector2 newRecoil);
 
+			if (_advancedMovement != null && _advancedMovement.IsMantling == true)
+			{
+				_weapons.SetRecoil(newRecoil);
+				return;
+			}
+
 			kcc.SetInputDirection(input.MoveDirection.IsZero() == true ? Vector3.zero : kcc.RenderData.TransformRotation * input.MoveDirection.X0Y());
 
 			kcc.SetAim(input.Aim);
 
 			if (_agentInput.WasActivated(EGameplayInputAction.Jump, input) == true && _character.AnimationController.CanJump() == true)
 			{
-				kcc.Jump(Vector3.up * _jumpPower);
+				if (_advancedMovement == null || _advancedMovement.IsSliding == false)
+				{
+					kcc.Jump(Vector3.up * _jumpPower);
+				}
 			}
 		}
 

@@ -17,6 +17,8 @@ namespace TPSBR
 		public float          Amount;
 		public bool           IsCritical;
 		public bool           IsFatal;
+		public bool           IsShield;
+		public bool           IsShieldBreak;
 		public Vector3        Position;
 		public Vector3        Normal;
 		public Vector3        Direction;

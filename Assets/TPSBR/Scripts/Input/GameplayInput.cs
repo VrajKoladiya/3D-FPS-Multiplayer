@@ -9,6 +9,8 @@ namespace TPSBR
 		Jump          = 1,
 		Aim           = 2,
 		Attack        = 3,
+		Slide         = 4,
+		Sprint        = 5,
 		Reload        = 6,
 		Interact      = 7,
 		ToggleSide    = 8,
@@ -37,6 +39,8 @@ namespace TPSBR
 		public bool ToggleSide    { get { return Actions.IsSet(EGameplayInputAction.ToggleSide);    } set { Actions.Set(EGameplayInputAction.ToggleSide,    value); } }
 		public bool ToggleJetpack { get { return Actions.IsSet(EGameplayInputAction.ToggleJetpack); } set { Actions.Set(EGameplayInputAction.ToggleJetpack, value); } }
 		public bool Thrust        { get { return Actions.IsSet(EGameplayInputAction.Thrust);        } set { Actions.Set(EGameplayInputAction.Thrust,        value); } }
+		public bool Slide         { get { return Actions.IsSet(EGameplayInputAction.Slide);         } set { Actions.Set(EGameplayInputAction.Slide,         value); } }
+		public bool Sprint        { get { return Actions.IsSet(EGameplayInputAction.Sprint);        } set { Actions.Set(EGameplayInputAction.Sprint,        value); } }
 	}
 
 	public static class GameplayInputActionExtensions

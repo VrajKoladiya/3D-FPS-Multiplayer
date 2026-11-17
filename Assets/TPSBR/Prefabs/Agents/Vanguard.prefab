@@ -326,6 +326,22 @@ PrefabInstance:
       propertyPath: SortKey
       value: 328941783
       objectReference: {fileID: 0}
+    - target: {fileID: 115746968317296794, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
+      propertyPath: NetworkedBehaviours.Array.size
+      value: 14
+      objectReference: {fileID: 0}
+    - target: {fileID: 115746968317296794, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
+      propertyPath: 'NetworkedBehaviours.Array.data[11]'
+      value: 
+      objectReference: {fileID: 8475987433912177683}
+    - target: {fileID: 115746968317296794, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
+      propertyPath: 'NetworkedBehaviours.Array.data[12]'
+      value: 
+      objectReference: {fileID: 4005429606307100835}
+    - target: {fileID: 115746968317296794, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
+      propertyPath: 'NetworkedBehaviours.Array.data[13]'
+      value: 
+      objectReference: {fileID: 6933387027211028655}
     - target: {fileID: 2916103335147620007, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -385,7 +401,10 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6529668363437339972, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3811243627633405769}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4282139267378355678, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6933387027211028655}
   m_SourcePrefab: {fileID: 100100000, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
 --- !u!4 &413952623887416209 stripped
 Transform:
@@ -522,6 +541,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7378911534767013077, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
   m_PrefabInstance: {fileID: 5962503691769372297}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &4005429606307100835 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: -1933956818890250710, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
+  m_PrefabInstance: {fileID: 5962503691769372297}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7625200539080901463}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f532f61fa95bb446bd8d18be18584dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TPSBR.AgentAdvancedMovement
 --- !u!4 &4433598942060916809 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8014260244815867584, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
@@ -632,11 +662,53 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3591137132749896044, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
   m_PrefabInstance: {fileID: 5962503691769372297}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &7625200539080901463 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4282139267378355678, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
+  m_PrefabInstance: {fileID: 5962503691769372297}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6933387027211028655
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7625200539080901463}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f532f61fa95bb446bd8d18be18584dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TPSBR.AgentAdvancedMovement
+  _slideBoostSpeed: 14.5
+  _slideDuration: 0.85
+  _slideMinSpeedToStart: 3.5
+  _slideCooldownTime: 0.5
+  _slideCrouchHeight: 1.1
+  _normalStandingHeight: 1.8
+  _slideJumpImpulseMultiplier: 1.15
+  _mantleDuration: 0.35
+  _mantleMinHeight: 0.85
+  _mantleMaxHeight: 2.25
+  _mantleForwardReach: 1.1
+  _slideAudioClip: {fileID: 8300000, guid: 954d0f49ba8414d4cac997649b78975e, type: 3}
+  _mantleAudioClip: {fileID: 8300000, guid: 7ec7208f7d92fa64e96f1ce2e9435b3c, type: 3}
+  _audioSource: {fileID: 0}
 --- !u!4 &7691034776574337734 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4036099262763629647, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
   m_PrefabInstance: {fileID: 5962503691769372297}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &8475987433912177683 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2819200785611279002, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
+  m_PrefabInstance: {fileID: 5962503691769372297}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7625200539080901463}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f532f61fa95bb446bd8d18be18584dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TPSBR.AgentAdvancedMovement
 --- !u!4 &8972868418052086458 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3330721769380021299, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
