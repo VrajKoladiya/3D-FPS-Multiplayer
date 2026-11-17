@@ -1676,6 +1676,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 943405864}
     m_Modifications:
+    - target: {fileID: 1051648869204654810, guid: cb009ab53a1b99340a23b7caddf14f3c, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4294625113
+      objectReference: {fileID: 0}
+    - target: {fileID: 2327047848524549525, guid: cb009ab53a1b99340a23b7caddf14f3c, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280226826
+      objectReference: {fileID: 0}
     - target: {fileID: 3937744498160967940, guid: cb009ab53a1b99340a23b7caddf14f3c, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -1756,9 +1764,33 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4860987931432292164, guid: cb009ab53a1b99340a23b7caddf14f3c, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280226826
+      objectReference: {fileID: 0}
+    - target: {fileID: 4872245040571313081, guid: cb009ab53a1b99340a23b7caddf14f3c, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280226826
+      objectReference: {fileID: 0}
+    - target: {fileID: 6492833822775495884, guid: cb009ab53a1b99340a23b7caddf14f3c, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280226826
+      objectReference: {fileID: 0}
+    - target: {fileID: 7331438746364256042, guid: cb009ab53a1b99340a23b7caddf14f3c, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 7465573196791650995, guid: cb009ab53a1b99340a23b7caddf14f3c, type: 3}
       propertyPath: m_Name
       value: UIShopView
+      objectReference: {fileID: 0}
+    - target: {fileID: 8103107110437413920, guid: cb009ab53a1b99340a23b7caddf14f3c, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4278242559
+      objectReference: {fileID: 0}
+    - target: {fileID: 8103107110437413920, guid: cb009ab53a1b99340a23b7caddf14f3c, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
       objectReference: {fileID: 0}
     - target: {fileID: 8334842303942454493, guid: cb009ab53a1b99340a23b7caddf14f3c, type: 3}
       propertyPath: _camera
@@ -4278,7 +4310,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 663030405962255693, guid: 48e1b3dca8b7c274bb2275ef2334747e, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 0
+      value: 48.73
       objectReference: {fileID: 0}
     - target: {fileID: 663030405962255693, guid: 48e1b3dca8b7c274bb2275ef2334747e, type: 3}
       propertyPath: m_AnchoredPosition.x

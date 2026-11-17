@@ -124,8 +124,40 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 146992, guid: ccf324d7c7b8ab44b9bfd9ddd1c56d87, type: 3}
     - target: {fileID: 2817010484915668333, guid: b38f7129a6eefb243892b37292066bf6, type: 3}
+      propertyPath: _recoilAimMultiplier
+      value: 0.65
+      objectReference: {fileID: 0}
+    - target: {fileID: 2817010484915668333, guid: b38f7129a6eefb243892b37292066bf6, type: 3}
+      propertyPath: _recoilDecreaseSpeed
+      value: 25
+      objectReference: {fileID: 0}
+    - target: {fileID: 2817010484915668333, guid: b38f7129a6eefb243892b37292066bf6, type: 3}
       propertyPath: _dispersionIncreasePerShot
       value: 0.15
+      objectReference: {fileID: 0}
+    - target: {fileID: 2817010484915668333, guid: b38f7129a6eefb243892b37292066bf6, type: 3}
+      propertyPath: _cameraShakePosition.Duration
+      value: 0.12
+      objectReference: {fileID: 0}
+    - target: {fileID: 2817010484915668333, guid: b38f7129a6eefb243892b37292066bf6, type: 3}
+      propertyPath: _cameraShakeRotation.Duration
+      value: 0.12
+      objectReference: {fileID: 0}
+    - target: {fileID: 2817010484915668333, guid: b38f7129a6eefb243892b37292066bf6, type: 3}
+      propertyPath: _cameraShakePosition.Frequency
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 2817010484915668333, guid: b38f7129a6eefb243892b37292066bf6, type: 3}
+      propertyPath: _cameraShakePosition.Magnitude
+      value: 0.025
+      objectReference: {fileID: 0}
+    - target: {fileID: 2817010484915668333, guid: b38f7129a6eefb243892b37292066bf6, type: 3}
+      propertyPath: _cameraShakeRotation.Frequency
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 2817010484915668333, guid: b38f7129a6eefb243892b37292066bf6, type: 3}
+      propertyPath: _cameraShakeRotation.Magnitude
+      value: 0.75
       objectReference: {fileID: 0}
     - target: {fileID: 3264939406063625526, guid: b38f7129a6eefb243892b37292066bf6, type: 3}
       propertyPath: m_LocalPosition.z

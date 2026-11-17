@@ -103,6 +103,38 @@ PrefabInstance:
       value: SCHM
       objectReference: {fileID: 0}
     - target: {fileID: 2817010484915668333, guid: 8eacd0aa9ca52034fbbe47c975d739c1, type: 3}
+      propertyPath: _recoilAimMultiplier
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2817010484915668333, guid: 8eacd0aa9ca52034fbbe47c975d739c1, type: 3}
+      propertyPath: _recoilDecreaseSpeed
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 2817010484915668333, guid: 8eacd0aa9ca52034fbbe47c975d739c1, type: 3}
+      propertyPath: _cameraShakePosition.Duration
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 2817010484915668333, guid: 8eacd0aa9ca52034fbbe47c975d739c1, type: 3}
+      propertyPath: _cameraShakeRotation.Duration
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 2817010484915668333, guid: 8eacd0aa9ca52034fbbe47c975d739c1, type: 3}
+      propertyPath: _cameraShakePosition.Frequency
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 2817010484915668333, guid: 8eacd0aa9ca52034fbbe47c975d739c1, type: 3}
+      propertyPath: _cameraShakePosition.Magnitude
+      value: 0.06
+      objectReference: {fileID: 0}
+    - target: {fileID: 2817010484915668333, guid: 8eacd0aa9ca52034fbbe47c975d739c1, type: 3}
+      propertyPath: _cameraShakeRotation.Frequency
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 2817010484915668333, guid: 8eacd0aa9ca52034fbbe47c975d739c1, type: 3}
+      propertyPath: _cameraShakeRotation.Magnitude
+      value: 1.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 2817010484915668333, guid: 8eacd0aa9ca52034fbbe47c975d739c1, type: 3}
       propertyPath: '_fireSound.Clips.Array.data[0]'
       value: 
       objectReference: {fileID: 8300000, guid: 6a1207d2d97ddad44add5a0f878bf7b9, type: 3}

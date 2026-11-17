@@ -37,11 +37,7 @@ namespace TPSBR.UI
 		[SerializeField]
 		private CanvasGroup _fatalHitGroup;
 		[SerializeField]
-		private float _hitGroupDelay = 0.15f;
-		[SerializeField]
-		private float _hitGroupFadeInDuration = 0.1f;
-		[SerializeField]
-		private float _hitGroupFadeOutDuration = 0.8f;
+		private float _hitGroupFadeOutDuration = 0.22f;
 
 		[Header("Dispersion")]
 		[SerializeField]
@@ -63,10 +59,18 @@ namespace TPSBR.UI
 			PlayEffect(hitData.IsCritical == true ? _criticalHitPerformed : _hitPerformed);
 
 			var hitGroup = hitData.IsFatal == true ? _fatalHitGroup : (hitData.IsCritical == true ? _criticalHitGroup : _hitGroup);
-			DOTween.Kill(hitGroup);
+			if (hitGroup == null) return;
 
-			hitGroup.DOFade(1f, _hitGroupFadeInDuration).SetDelay(_hitGroupDelay);
-			hitGroup.DOFade(0f, _hitGroupFadeOutDuration).SetDelay(_hitGroupDelay + _hitGroupFadeInDuration + 0.1f);
+			DOTween.Kill(hitGroup);
+			DOTween.Kill(hitGroup.transform);
+
+			// Instant hitmarker pop with scale punch
+			hitGroup.alpha = 1f;
+			hitGroup.transform.localScale = Vector3.one * 1.3f;
+			hitGroup.transform.DOScale(1f, 0.06f).SetEase(Ease.OutQuad);
+
+			// Snappy fade out
+			hitGroup.DOFade(0f, _hitGroupFadeOutDuration).SetDelay(0.08f).SetEase(Ease.InQuad);
 		}
 
 		public void UpdateCrosshair(Agent agent)
