@@ -20,6 +20,8 @@ namespace TPSBR
 		private Transform     _barrelTransform;
 		[SerializeField]
 		private Transform     _triggerTransform;
+		[SerializeField]
+		private Transform     _hammerTransform;
 
 		[Header("Blowback Motion")]
 		[Tooltip("Travel distance along local Z axis (meters)")]
@@ -42,11 +44,17 @@ namespace TPSBR
 		[SerializeField]
 		private float         _triggerPullDegrees = 14f;
 
+		[Header("Hammer Action")]
+		[Tooltip("Degrees the hammer rotates rearward when cocked (Browning Hi-Power)")]
+		[SerializeField]
+		private float         _hammerCockDegrees = 32f;
+
 		// PRIVATE MEMBERS
 
 		private Vector3    _slideOrigin;
 		private Quaternion _barrelOrigin;
 		private Quaternion _triggerOrigin;
+		private Quaternion _hammerOrigin;
 
 		private float      _cycleTimer = -1f;
 		private int        _lastAmmo = -1;
@@ -184,6 +192,14 @@ namespace TPSBR
 				Quaternion pullRot = Quaternion.Euler(_triggerPullDegrees * triggerFactor, 0f, 0f);
 				_triggerTransform.localRotation = _triggerOrigin * pullRot;
 			}
+
+			if (_hammerTransform != null)
+			{
+				// Hammer is cocked when weapon is ready to fire or during cycle/lock
+				float hammerFactor = (emptyLock == true || _cycleTimer >= 0f || currentAmmo > 0) ? 1f : 0f;
+				Quaternion hammerRot = Quaternion.Euler(_hammerCockDegrees * hammerFactor, 0f, 0f);
+				_hammerTransform.localRotation = _hammerOrigin * hammerRot;
+			}
 		}
 
 		// PRIVATE METHODS
@@ -203,6 +219,10 @@ namespace TPSBR
 			if (_triggerTransform != null)
 			{
 				_triggerOrigin = _triggerTransform.localRotation;
+			}
+			if (_hammerTransform != null)
+			{
+				_hammerOrigin = _hammerTransform.localRotation;
 			}
 
 			if (_firearm == null)
@@ -224,12 +244,13 @@ namespace TPSBR
 			}
 		}
 
-		public void SetTargets(FirearmWeapon firearm, Transform slide, Transform barrel, Transform trigger)
+		public void SetTargets(FirearmWeapon firearm, Transform slide, Transform barrel, Transform trigger, Transform hammer = null)
 		{
 			_firearm = firearm;
 			_slideTransform = slide;
 			_barrelTransform = barrel;
 			_triggerTransform = trigger;
+			_hammerTransform = hammer;
 			_initialized = false;
 			Initialize();
 		}

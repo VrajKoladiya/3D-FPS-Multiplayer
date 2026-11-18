@@ -3580,11 +3580,13 @@ MonoBehaviour:
   _slideTransform: {fileID: 1727591931}
   _barrelTransform: {fileID: 1905091584}
   _triggerTransform: {fileID: 2121456137}
+  _hammerTransform: {fileID: 0}
   _travelDistance: 0.038
   _kickDuration: 0.032
   _returnDuration: 0.068
   _barrelTiltDegrees: 3.5
   _triggerPullDegrees: 14
+  _hammerCockDegrees: 32
 --- !u!1 &1528933590
 GameObject:
   m_ObjectHideFlags: 0

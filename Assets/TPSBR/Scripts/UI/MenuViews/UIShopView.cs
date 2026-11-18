@@ -87,6 +87,8 @@ namespace TPSBR.UI
 		[SerializeField]
 		private Sprite _handgunIcon;
 		[SerializeField]
+		private Sprite _browningIcon;
+		[SerializeField]
 		private Sprite _fragIcon;
 		[SerializeField]
 		private Sprite _smokeIcon;
@@ -537,6 +539,15 @@ namespace TPSBR.UI
 				Description = "Military 9x19mm tactical handgun with 15-round double-stack magazine, MIL-STD-1913 Picatinny rail, slide blowback recoil, and glowing tritium night sights.",
 				Price = 800,
 				Icon = _handgunIcon != null ? _handgunIcon : _smgIcon
+			});
+
+			_catalog.Add(new ShopItem {
+				ID = "shop_wpn_browning_hipower",
+				DisplayName = "Browning Hi-Power Practical 9mm",
+				Category = EShopCategory.Weapons,
+				Description = "Iconic military sidearm featuring two-tone satin chrome frame, blued slide, external hammer strike action, tilting barrel lockup, and 13-round double-stack magazine.",
+				Price = 950,
+				Icon = _browningIcon != null ? _browningIcon : (_handgunIcon != null ? _handgunIcon : _smgIcon)
 			});
 
 			_catalog.Add(new ShopItem {

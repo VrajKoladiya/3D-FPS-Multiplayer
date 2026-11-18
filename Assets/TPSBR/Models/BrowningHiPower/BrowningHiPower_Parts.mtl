@@ -1,0 +1,24 @@
+newmtl M_Browning_Frame
+Kd 1.0 1.0 1.0
+map_Kd military_baseColor.png
+
+newmtl M_Browning_Slide
+Kd 1.0 1.0 1.0
+map_Kd military_baseColor.png
+
+newmtl M_Browning_Barrel
+Kd 1.0 1.0 1.0
+map_Kd military_baseColor.png
+
+newmtl M_Browning_Hammer
+Kd 1.0 1.0 1.0
+map_Kd military_baseColor.png
+
+newmtl M_Browning_Magazine
+Kd 1.0 1.0 1.0
+map_Kd military_baseColor.png
+
+newmtl M_Browning_Trigger
+Kd 1.0 1.0 1.0
+map_Kd military_baseColor.png
+
