@@ -4978,6 +4978,7 @@ GameObject:
   - component: {fileID: 3227591614157517285}
   - component: {fileID: 42101657442118405}
   - component: {fileID: -747384602942598125}
+  - component: {fileID: 4720662308596099006}
   m_Layer: 8
   m_Name: AgentBase
   m_TagString: Untagged
@@ -5039,6 +5040,7 @@ MonoBehaviour:
   - {fileID: 4264704789929423561}
   - {fileID: 2084853432409141758}
   - {fileID: -747384602942598125}
+  - {fileID: 4720662308596099006}
   ForceRemoteRenderTimeframe: 0
 --- !u!114 &8106659039670942066
 MonoBehaviour:
@@ -5488,6 +5490,21 @@ MonoBehaviour:
   _mantleForwardReach: 1.1
   _slideAudioClip: {fileID: 8300000, guid: 954d0f49ba8414d4cac997649b78975e, type: 3}
   _mantleAudioClip: {fileID: 8300000, guid: 7ec7208f7d92fa64e96f1ce2e9435b3c, type: 3}
+  _audioSource: {fileID: 0}
+--- !u!114 &4720662308596099006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7625200539080901463}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 581c809d24ddee048802bcabcf3beef8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TPSBR.WeaponInspectController
+  _inspectDuration: 2.2
+  _inspectAudioClip: {fileID: 8300000, guid: 5497d5e0869f68f469827a07f162ae31, type: 3}
   _audioSource: {fileID: 0}
 --- !u!1 &8107021845495828554
 GameObject:

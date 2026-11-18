@@ -20,9 +20,9 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 81765f6060a50c648a0ebf576a9933c7, type: 3}
     - {fileID: 8300000, guid: 4affc17b522798d4fbd4e7c3d159888c, type: 3}
     - {fileID: 8300000, guid: 7cccf54f3180fee44b5f1d6dd6650981, type: 3}
-    Volume: 0.05
+    Volume: 0.28
     PitchShift: 0
-    MaxPitchChange: 0.1
+    MaxPitchChange: 0.08
     Delay: 0.03
     Loop: 0
     FadeIn: 0
@@ -38,9 +38,9 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 81765f6060a50c648a0ebf576a9933c7, type: 3}
     - {fileID: 8300000, guid: 4affc17b522798d4fbd4e7c3d159888c, type: 3}
     - {fileID: 8300000, guid: 7cccf54f3180fee44b5f1d6dd6650981, type: 3}
-    Volume: 0.25
+    Volume: 0.65
     PitchShift: 0
-    MaxPitchChange: 0.1
+    MaxPitchChange: 0.08
     Delay: 0
     Loop: 0
     FadeIn: 0
@@ -58,9 +58,9 @@ MonoBehaviour:
       - {fileID: 8300000, guid: 06c607e4d74236545997fefd3b335357, type: 3}
       - {fileID: 8300000, guid: ec18f67d0ab20c2498fd8adc80507522, type: 3}
       - {fileID: 8300000, guid: b7127f4f6022deb4bbb5281333af9653, type: 3}
-      Volume: 0.3
+      Volume: 0.35
       PitchShift: 0
-      MaxPitchChange: 0.1
+      MaxPitchChange: 0.08
       Delay: 0
       Loop: 0
       FadeIn: 0
@@ -78,7 +78,143 @@ MonoBehaviour:
       - {fileID: 8300000, guid: b7127f4f6022deb4bbb5281333af9653, type: 3}
       Volume: 0.75
       PitchShift: 0
-      MaxPitchChange: 0.1
+      MaxPitchChange: 0.08
+      Delay: 0
+      Loop: 0
+      FadeIn: 0
+      FadeOut: 0
+      Repeat: 0
+      RepeatPlayCount: 0
+      RepeatDelay: 0
+  - Tag: Wood
+    SoundWalk:
+      Clips:
+      - {fileID: 8300000, guid: a5f745e2a473a7946b10d10b6e35f0a2, type: 3}
+      - {fileID: 8300000, guid: bfac771e01a0ae54d9e55124d7fdb82b, type: 3}
+      - {fileID: 8300000, guid: c129aea294760cb42b17001fdee85bc3, type: 3}
+      - {fileID: 8300000, guid: ab73ab1b2340dd645b5c6859c43c5b6a, type: 3}
+      Volume: 0.35
+      PitchShift: 0
+      MaxPitchChange: 0.08
+      Delay: 0
+      Loop: 0
+      FadeIn: 0
+      FadeOut: 0
+      Repeat: 0
+      RepeatPlayCount: 0
+      RepeatDelay: 0
+    SoundRun:
+      Clips:
+      - {fileID: 8300000, guid: a5f745e2a473a7946b10d10b6e35f0a2, type: 3}
+      - {fileID: 8300000, guid: bfac771e01a0ae54d9e55124d7fdb82b, type: 3}
+      - {fileID: 8300000, guid: c129aea294760cb42b17001fdee85bc3, type: 3}
+      - {fileID: 8300000, guid: ab73ab1b2340dd645b5c6859c43c5b6a, type: 3}
+      Volume: 0.75
+      PitchShift: 0
+      MaxPitchChange: 0.08
+      Delay: 0
+      Loop: 0
+      FadeIn: 0
+      FadeOut: 0
+      Repeat: 0
+      RepeatPlayCount: 0
+      RepeatDelay: 0
+  - Tag: Metal
+    SoundWalk:
+      Clips:
+      - {fileID: 8300000, guid: 080084e7951c7b8459c75e03c21c7506, type: 3}
+      - {fileID: 8300000, guid: e744826e9a94ff440a1ea11b593f6459, type: 3}
+      - {fileID: 8300000, guid: 513daa15ec3fbad44a3e980dea436fb3, type: 3}
+      - {fileID: 8300000, guid: 0545dde7ad5de254f9082529052e827a, type: 3}
+      Volume: 0.3
+      PitchShift: 0
+      MaxPitchChange: 0.08
+      Delay: 0
+      Loop: 0
+      FadeIn: 0
+      FadeOut: 0
+      Repeat: 0
+      RepeatPlayCount: 0
+      RepeatDelay: 0
+    SoundRun:
+      Clips:
+      - {fileID: 8300000, guid: 080084e7951c7b8459c75e03c21c7506, type: 3}
+      - {fileID: 8300000, guid: e744826e9a94ff440a1ea11b593f6459, type: 3}
+      - {fileID: 8300000, guid: 513daa15ec3fbad44a3e980dea436fb3, type: 3}
+      - {fileID: 8300000, guid: 0545dde7ad5de254f9082529052e827a, type: 3}
+      Volume: 0.7
+      PitchShift: 0
+      MaxPitchChange: 0.08
+      Delay: 0
+      Loop: 0
+      FadeIn: 0
+      FadeOut: 0
+      Repeat: 0
+      RepeatPlayCount: 0
+      RepeatDelay: 0
+  - Tag: Dirt
+    SoundWalk:
+      Clips:
+      - {fileID: 8300000, guid: 90b2da24499834c48a67b8ee12a09b50, type: 3}
+      - {fileID: 8300000, guid: 3be27466d6182614498a0367f25b3fb2, type: 3}
+      - {fileID: 8300000, guid: 34147f8af9da1a242abe1236baa0b6c6, type: 3}
+      - {fileID: 8300000, guid: f0af580d9ed744440bfa22e487639411, type: 3}
+      Volume: 0.35
+      PitchShift: 0
+      MaxPitchChange: 0.08
+      Delay: 0
+      Loop: 0
+      FadeIn: 0
+      FadeOut: 0
+      Repeat: 0
+      RepeatPlayCount: 0
+      RepeatDelay: 0
+    SoundRun:
+      Clips:
+      - {fileID: 8300000, guid: 90b2da24499834c48a67b8ee12a09b50, type: 3}
+      - {fileID: 8300000, guid: 3be27466d6182614498a0367f25b3fb2, type: 3}
+      - {fileID: 8300000, guid: 34147f8af9da1a242abe1236baa0b6c6, type: 3}
+      - {fileID: 8300000, guid: f0af580d9ed744440bfa22e487639411, type: 3}
+      Volume: 0.75
+      PitchShift: 0
+      MaxPitchChange: 0.08
+      Delay: 0
+      Loop: 0
+      FadeIn: 0
+      FadeOut: 0
+      Repeat: 0
+      RepeatPlayCount: 0
+      RepeatDelay: 0
+  - Tag: Concrete
+    SoundWalk:
+      Clips:
+      - {fileID: 8300000, guid: 8beb6a965d2464242956f3798f011459, type: 3}
+      - {fileID: 8300000, guid: 6382cc592ae19f24fb132ab35b4144d0, type: 3}
+      - {fileID: 8300000, guid: 6387b86e3ba539747b3b58c10b92a90f, type: 3}
+      - {fileID: 8300000, guid: 81765f6060a50c648a0ebf576a9933c7, type: 3}
+      - {fileID: 8300000, guid: 4affc17b522798d4fbd4e7c3d159888c, type: 3}
+      - {fileID: 8300000, guid: 7cccf54f3180fee44b5f1d6dd6650981, type: 3}
+      Volume: 0.3
+      PitchShift: 0
+      MaxPitchChange: 0.08
+      Delay: 0
+      Loop: 0
+      FadeIn: 0
+      FadeOut: 0
+      Repeat: 0
+      RepeatPlayCount: 0
+      RepeatDelay: 0
+    SoundRun:
+      Clips:
+      - {fileID: 8300000, guid: 8beb6a965d2464242956f3798f011459, type: 3}
+      - {fileID: 8300000, guid: 6382cc592ae19f24fb132ab35b4144d0, type: 3}
+      - {fileID: 8300000, guid: 6387b86e3ba539747b3b58c10b92a90f, type: 3}
+      - {fileID: 8300000, guid: 81765f6060a50c648a0ebf576a9933c7, type: 3}
+      - {fileID: 8300000, guid: 4affc17b522798d4fbd4e7c3d159888c, type: 3}
+      - {fileID: 8300000, guid: 7cccf54f3180fee44b5f1d6dd6650981, type: 3}
+      Volume: 0.68
+      PitchShift: 0
+      MaxPitchChange: 0.08
       Delay: 0
       Loop: 0
       FadeIn: 0

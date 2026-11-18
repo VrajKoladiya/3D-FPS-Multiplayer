@@ -50,6 +50,7 @@ namespace TPSBR
 			_renderInput.ToggleSide        = keyboard.eKey.isPressed;
 			_renderInput.Slide             = keyboard.cKey.isPressed || keyboard.leftCtrlKey.isPressed;
 			_renderInput.Sprint            = keyboard.leftShiftKey.isPressed;
+			_renderInput.Inspect           = keyboard.tKey.isPressed || keyboard.iKey.isPressed;
 		}
 	}
 }

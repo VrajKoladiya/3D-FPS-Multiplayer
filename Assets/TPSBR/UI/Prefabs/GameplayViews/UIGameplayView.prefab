@@ -2083,6 +2083,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _text: {fileID: 8556755528846694767}
   _randomOffset: {x: 0, y: 0, z: 0}
+  _duration: 0.72
+  _floatDistance: 0.7
 --- !u!225 &8408782708574055736
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -4513,6 +4515,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _text: {fileID: 73014841051554776}
   _randomOffset: {x: 0, y: 0, z: 0}
+  _duration: 0.72
+  _floatDistance: 0.7
 --- !u!225 &1605616484393483582
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -7097,8 +7101,8 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: -177320863369866457, guid: 5fe66330c489e4544ba809ba6cc86e2b, type: 2}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 82159987567699d4984d586a97212088, type: 3}
-  m_PlayOnAwake: 1
+  m_Resource: {fileID: 8300000, guid: a832686ae1b3c664f86dd65bd92c5ff5, type: 3}
+  m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
   Loop: 1
@@ -7690,7 +7694,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.6509804}
+  m_Color: {r: 0.82, g: 0.06, b: 0.06, a: 0.65}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -8942,7 +8946,7 @@ MonoBehaviour:
   _deathGroup: {fileID: 771436782855412602}
   _criticalHitDamageThreshold: 10
   _lowHealthGroup: {fileID: 828633737605786186}
-  _lowHealthTreshold: 20
+  _lowHealthTreshold: 25
   _heal: {fileID: 7066641982855317059}
   _shield: {fileID: 9011307095185857890}
   _eyesFlashOverlay: {fileID: 1139725258731866593}
@@ -8990,6 +8994,13 @@ MonoBehaviour:
     Repeat: 0
     RepeatPlayCount: 0
     RepeatDelay: 0
+  _lowHealthVignetteImage: {fileID: 4279021252854293677}
+  _lowHealthCanvasGroup: {fileID: 2342132079454070390}
+  _heartbeatAudioSource: {fileID: 6485200853961397764}
+  _heartbeatClip: {fileID: 8300000, guid: a832686ae1b3c664f86dd65bd92c5ff5, type: 3}
+  _gaspClip: {fileID: 8300000, guid: 8fb45370b50fa854c826a50a5ce4d938, type: 3}
+  _bloodColorNormal: {r: 0.78, g: 0.05, b: 0.05, a: 1}
+  _bloodColorCritical: {r: 0.95, g: 0.02, b: 0.02, a: 1}
 --- !u!1 &7116970587661014923
 GameObject:
   m_ObjectHideFlags: 0
@@ -9664,6 +9675,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _text: {fileID: 8445549924205904385}
   _randomOffset: {x: 0, y: 0, z: 0}
+  _duration: 0.72
+  _floatDistance: 0.7
 --- !u!225 &3280772442391496668
 CanvasGroup:
   m_ObjectHideFlags: 0

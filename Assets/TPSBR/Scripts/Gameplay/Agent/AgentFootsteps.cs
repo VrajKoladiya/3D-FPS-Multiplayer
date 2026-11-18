@@ -128,6 +128,13 @@ namespace TPSBR
 			}
 		}
 
+		private static readonly int _tagWoodHash     = "Wood".GetHashCode();
+		private static readonly int _tagMetalHash    = "Metal".GetHashCode();
+		private static readonly int _tagDirtHash     = "Dirt".GetHashCode();
+		private static readonly int _tagConcreteHash = "Concrete".GetHashCode();
+		private static readonly int _tagWaterHash    = "Water".GetHashCode();
+		private static readonly int _tagUntaggedHash = "Untagged".GetHashCode();
+
 		private int GetSurfaceTagHash(Transform foot)
 		{
 			var physicsScene = _agent.Runner.SimulationUnityScene.GetPhysicsScene();
@@ -136,11 +143,68 @@ namespace TPSBR
 				var collider = hit.collider;
 				if (collider != null)
 				{
-					return collider.tag.GetHashCode();
+					string tag = collider.tag;
+					if (string.IsNullOrEmpty(tag) == false && tag != "Untagged")
+					{
+						return tag.GetHashCode();
+					}
+
+					return DetectSurfaceFromCollider(hit, collider);
 				}
 			}
 
 			return 0;
+		}
+
+		private int DetectSurfaceFromCollider(RaycastHit hit, Collider collider)
+		{
+			// 1. Check PhysicMaterial
+			if (collider.sharedMaterial != null)
+			{
+				string pmatName = collider.sharedMaterial.name.ToLowerInvariant();
+				if (pmatName.Contains("wood")) return _tagWoodHash;
+				if (pmatName.Contains("metal") || pmatName.Contains("steel") || pmatName.Contains("iron")) return _tagMetalHash;
+				if (pmatName.Contains("dirt") || pmatName.Contains("grass") || pmatName.Contains("mud") || pmatName.Contains("sand") || pmatName.Contains("gravel")) return _tagDirtHash;
+				if (pmatName.Contains("water")) return _tagWaterHash;
+				if (pmatName.Contains("concrete") || pmatName.Contains("stone") || pmatName.Contains("rock")) return _tagConcreteHash;
+			}
+
+			// 2. Check Terrain
+			if (collider is TerrainCollider)
+			{
+				return _tagDirtHash;
+			}
+
+			// 3. Check GameObject & Parent Names (covers Viking Village and Factory un-tagged structures)
+			string goName = collider.gameObject.name.ToLowerInvariant();
+			if (collider.transform.parent != null)
+			{
+				goName += " " + collider.transform.parent.name.ToLowerInvariant();
+			}
+
+			if (goName.Contains("wood") || goName.Contains("plank") || goName.Contains("timber") || goName.Contains("pier") || goName.Contains("dock") || goName.Contains("bridge") || goName.Contains("board") || goName.Contains("barrel_wood") || goName.Contains("crate_wood"))
+				return _tagWoodHash;
+			if (goName.Contains("metal") || goName.Contains("steel") || goName.Contains("iron") || goName.Contains("grate") || goName.Contains("catwalk") || goName.Contains("beam") || goName.Contains("pipe") || goName.Contains("container") || goName.Contains("ladder") || goName.Contains("roof_metal") || goName.Contains("corrugated"))
+				return _tagMetalHash;
+			if (goName.Contains("dirt") || goName.Contains("grass") || goName.Contains("mud") || goName.Contains("sand") || goName.Contains("gravel") || goName.Contains("terrain") || goName.Contains("ground") || goName.Contains("soil") || goName.Contains("earth"))
+				return _tagDirtHash;
+			if (goName.Contains("water") || goName.Contains("river") || goName.Contains("sea") || goName.Contains("lake") || goName.Contains("puddle") || goName.Contains("pond"))
+				return _tagWaterHash;
+			if (goName.Contains("stone") || goName.Contains("concrete") || goName.Contains("rock") || goName.Contains("road") || goName.Contains("pavement") || goName.Contains("brick") || goName.Contains("tile") || goName.Contains("asphalt") || goName.Contains("wall_stone"))
+				return _tagConcreteHash;
+
+			// 4. Check Renderer Shared Material
+			var rend = collider.GetComponent<Renderer>();
+			if (rend != null && rend.sharedMaterial != null)
+			{
+				string rmatName = rend.sharedMaterial.name.ToLowerInvariant();
+				if (rmatName.Contains("wood") || rmatName.Contains("plank")) return _tagWoodHash;
+				if (rmatName.Contains("metal") || rmatName.Contains("steel") || rmatName.Contains("iron")) return _tagMetalHash;
+				if (rmatName.Contains("dirt") || rmatName.Contains("grass") || rmatName.Contains("mud") || rmatName.Contains("sand") || rmatName.Contains("terrain")) return _tagDirtHash;
+				if (rmatName.Contains("stone") || rmatName.Contains("concrete") || rmatName.Contains("rock")) return _tagConcreteHash;
+			}
+
+			return 0; // Falls back to default fallback walk/run sound
 		}
 
 		// HELPERS

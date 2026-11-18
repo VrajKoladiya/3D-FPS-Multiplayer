@@ -328,7 +328,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 115746968317296794, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
       propertyPath: NetworkedBehaviours.Array.size
-      value: 14
+      value: 17
       objectReference: {fileID: 0}
     - target: {fileID: 115746968317296794, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
       propertyPath: 'NetworkedBehaviours.Array.data[11]'
@@ -337,11 +337,23 @@ PrefabInstance:
     - target: {fileID: 115746968317296794, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
       propertyPath: 'NetworkedBehaviours.Array.data[12]'
       value: 
-      objectReference: {fileID: 4005429606307100835}
+      objectReference: {fileID: 4720662308596099006}
     - target: {fileID: 115746968317296794, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
       propertyPath: 'NetworkedBehaviours.Array.data[13]'
       value: 
+      objectReference: {fileID: 4005429606307100835}
+    - target: {fileID: 115746968317296794, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
+      propertyPath: 'NetworkedBehaviours.Array.data[14]'
+      value: 
+      objectReference: {fileID: 346064306662180032}
+    - target: {fileID: 115746968317296794, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
+      propertyPath: 'NetworkedBehaviours.Array.data[15]'
+      value: 
       objectReference: {fileID: 6933387027211028655}
+    - target: {fileID: 115746968317296794, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
+      propertyPath: 'NetworkedBehaviours.Array.data[16]'
+      value: 
+      objectReference: {fileID: 2260397854040760330}
     - target: {fileID: 2916103335147620007, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -405,7 +417,21 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 4282139267378355678, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6933387027211028655}
+    - targetCorrespondingSourceObject: {fileID: 4282139267378355678, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2260397854040760330}
   m_SourcePrefab: {fileID: 100100000, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
+--- !u!114 &346064306662180032 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6229153535449422409, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
+  m_PrefabInstance: {fileID: 5962503691769372297}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7625200539080901463}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 581c809d24ddee048802bcabcf3beef8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TPSBR.WeaponInspectController
 --- !u!4 &413952623887416209 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6269492488775935256, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
@@ -557,6 +583,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8014260244815867584, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
   m_PrefabInstance: {fileID: 5962503691769372297}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &4720662308596099006 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1386045318431013175, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
+  m_PrefabInstance: {fileID: 5962503691769372297}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7625200539080901463}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 581c809d24ddee048802bcabcf3beef8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TPSBR.WeaponInspectController
 --- !u!4 &4765721071492550593 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1196883917353128264, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
@@ -692,6 +729,21 @@ MonoBehaviour:
   _mantleForwardReach: 1.1
   _slideAudioClip: {fileID: 8300000, guid: 954d0f49ba8414d4cac997649b78975e, type: 3}
   _mantleAudioClip: {fileID: 8300000, guid: 7ec7208f7d92fa64e96f1ce2e9435b3c, type: 3}
+  _audioSource: {fileID: 0}
+--- !u!114 &2260397854040760330
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7625200539080901463}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 581c809d24ddee048802bcabcf3beef8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TPSBR.WeaponInspectController
+  _inspectDuration: 2.2
+  _inspectAudioClip: {fileID: 8300000, guid: 5497d5e0869f68f469827a07f162ae31, type: 3}
   _audioSource: {fileID: 0}
 --- !u!4 &7691034776574337734 stripped
 Transform:

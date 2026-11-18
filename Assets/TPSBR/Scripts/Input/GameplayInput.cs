@@ -16,6 +16,7 @@ namespace TPSBR
 		ToggleSide    = 8,
 		ToggleJetpack = 9,
 		Thrust        = 10,
+		Inspect       = 11,
 	}
 
 	public struct GameplayInput : INetworkInput
@@ -41,6 +42,7 @@ namespace TPSBR
 		public bool Thrust        { get { return Actions.IsSet(EGameplayInputAction.Thrust);        } set { Actions.Set(EGameplayInputAction.Thrust,        value); } }
 		public bool Slide         { get { return Actions.IsSet(EGameplayInputAction.Slide);         } set { Actions.Set(EGameplayInputAction.Slide,         value); } }
 		public bool Sprint        { get { return Actions.IsSet(EGameplayInputAction.Sprint);        } set { Actions.Set(EGameplayInputAction.Sprint,        value); } }
+		public bool Inspect       { get { return Actions.IsSet(EGameplayInputAction.Inspect);       } set { Actions.Set(EGameplayInputAction.Inspect,       value); } }
 	}
 
 	public static class GameplayInputActionExtensions

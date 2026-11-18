@@ -459,6 +459,12 @@ namespace TPSBR
 						dynamicOffset.z += 0.12f * Mathf.Sin(mantleProgress * Mathf.PI);
 						lookRot *= Quaternion.Euler(-3.0f * Mathf.Sin(mantleProgress * Mathf.PI), 0f, 0f);
 					}
+
+					// Weapon Inspect subtle tactile camera roll
+					if (_agent.InspectController != null && Mathf.Abs(_agent.InspectController.InspectCameraRoll) > 0.01f)
+					{
+						lookRot *= Quaternion.Euler(0f, 0f, _agent.InspectController.InspectCameraRoll);
+					}
 				}
 
 				Vector3 eyePos = _thirdPersonView.CameraTransformHead.position + yawRot * dynamicOffset;

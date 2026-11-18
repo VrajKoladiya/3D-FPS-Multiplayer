@@ -10,6 +10,8 @@ namespace TPSBR.UI
 		[SerializeField]
 		private UIButton _playButton;
 		[SerializeField]
+		private UIButton _firingRangeButton;
+		[SerializeField]
 		private UIButton _shopButton;
 		[SerializeField]
 		private UIButton _settingsButton;
@@ -48,6 +50,7 @@ namespace TPSBR.UI
 
 			_settingsButton.onClick.AddListener(OnSettingsButton);
 			_playButton.onClick.AddListener(OnPlayButton);
+			if (_firingRangeButton != null) _firingRangeButton.onClick.AddListener(OnFiringRangeButton);
 			if (_shopButton != null) _shopButton.onClick.AddListener(OnShopButton);
 			_creditsButton.onClick.AddListener(OnCreditsButton);
 			_changeNicknameButton.onClick.AddListener(OnChangeNicknameButton);
@@ -61,6 +64,7 @@ namespace TPSBR.UI
 		{
 			_settingsButton.onClick.RemoveListener(OnSettingsButton);
 			_playButton.onClick.RemoveListener(OnPlayButton);
+			if (_firingRangeButton != null) _firingRangeButton.onClick.RemoveListener(OnFiringRangeButton);
 			if (_shopButton != null) _shopButton.onClick.RemoveListener(OnShopButton);
 			_creditsButton.onClick.RemoveListener(OnCreditsButton);
 			_changeNicknameButton.onClick.RemoveListener(OnChangeNicknameButton);
@@ -110,6 +114,23 @@ namespace TPSBR.UI
 		private void OnPlayButton()
 		{
 			Open<UIMultiplayerView>();
+		}
+
+		private void OnFiringRangeButton()
+		{
+			Debug.Log("[UIMainMenuView] Launching Firing Range session...");
+
+			var request = new SessionRequest
+			{
+				DisplayName  = "Firing Range",
+				SessionName  = $"FiringRange_{UnityEngine.Random.Range(1000, 9999)}",
+				GameMode     = Fusion.GameMode.Host,
+				GameplayType = EGameplayType.Deathmatch,
+				MaxPlayers   = 1,
+				ScenePath    = "TPSBR/Scenes/Game",
+			};
+
+			Context.Matchmaking.CreateSession(request);
 		}
 
 		private void OnShopButton()

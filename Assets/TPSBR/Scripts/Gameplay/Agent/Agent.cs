@@ -22,6 +22,7 @@ namespace TPSBR
 		public AgentVFX          Effects      => _agentVFX;
 		public AgentInterestView InterestView => _interestView;
 		public AgentAdvancedMovement AdvancedMovement => _advancedMovement;
+		public WeaponInspectController InspectController => _inspectController;
 		public float JumpPower => _jumpPower;
 
 		[Networked]
@@ -59,6 +60,7 @@ namespace TPSBR
 		private AgentVFX            _agentVFX;
 		private AgentInterestView   _interestView;
 		private AgentAdvancedMovement _advancedMovement;
+		private WeaponInspectController _inspectController;
 		private SortedUpdateInvoker _sortedUpdateInvoker;
 		private Quaternion          _cachedLookRotation;
 		private Quaternion          _cachedPitchRotation;
@@ -78,6 +80,7 @@ namespace TPSBR
 			_health.OnSpawned(this);
 			_agentVFX.OnSpawned(this);
 			if (_advancedMovement != null) { _advancedMovement.OnSpawned(this); }
+			if (_inspectController != null) { _inspectController.OnSpawned(this); }
 
 			if (ApplicationSettings.IsStrippedBatch == true)
 			{
@@ -117,6 +120,7 @@ namespace TPSBR
 			if (_health   != null) { _health.OnDespawned();   }
 			if (_agentVFX != null) { _agentVFX.OnDespawned(); }
 			if (_advancedMovement != null) { _advancedMovement.OnDespawned(); }
+			if (_inspectController != null) { _inspectController.OnDespawned(); }
 		}
 
 		public void EarlyFixedUpdateNetwork()
@@ -129,6 +133,7 @@ namespace TPSBR
 			_jetpack.OnFixedUpdate();
 			_character.OnFixedUpdate();
 			if (_advancedMovement != null) { _advancedMovement.OnFixedUpdate(); }
+			if (_inspectController != null) { _inspectController.OnFixedUpdate(); }
 
 			Profiler.EndSample();
 		}
@@ -232,6 +237,7 @@ namespace TPSBR
 			_jetpack      = GetComponent<Jetpack>();
 			_interestView = GetComponent<AgentInterestView>();
 			_advancedMovement = GetComponent<AgentAdvancedMovement>();
+			_inspectController = GetComponent<WeaponInspectController>();
 		}
 
 		// PRIVATE METHODS

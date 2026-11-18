@@ -79,6 +79,10 @@ namespace TPSBR.UI
 		[SerializeField]
 		private Sprite _sniperIcon;
 		[SerializeField]
+		private Sprite _shotgunIcon;
+		[SerializeField]
+		private Sprite _smgIcon;
+		[SerializeField]
 		private Sprite _fragIcon;
 		[SerializeField]
 		private Sprite _smokeIcon;
@@ -502,6 +506,24 @@ namespace TPSBR.UI
 				Description = "Heavy tactical sniper rifle with variable zoom scope. One-shot headshot lethal potential.",
 				Price = 1800,
 				Icon = _sniperIcon
+			});
+
+			_catalog.Add(new ShopItem {
+				ID = "shop_wpn_shotgun",
+				DisplayName = "Combat Shotgun",
+				Category = EShopCategory.Weapons,
+				Description = "12-Gauge tactical combat shotgun with 8-pellet buckshot spread. Lethal point-blank room clearer.",
+				Price = 1200,
+				Icon = _shotgunIcon != null ? _shotgunIcon : _rifleIcon
+			});
+
+			_catalog.Add(new ShopItem {
+				ID = "shop_wpn_smg",
+				DisplayName = "Tactical SMG",
+				Category = EShopCategory.Weapons,
+				Description = "880 RPM high-cadence rapid fire submachine gun. Blistering close-quarters shredder.",
+				Price = 1000,
+				Icon = _smgIcon != null ? _smgIcon : _rifleIcon
 			});
 
 			_catalog.Add(new ShopItem {

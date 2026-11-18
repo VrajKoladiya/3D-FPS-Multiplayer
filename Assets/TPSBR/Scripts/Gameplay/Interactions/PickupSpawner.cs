@@ -37,7 +37,13 @@ namespace TPSBR
 			if (_refillCooldown.ExpiredOrNotRunning(Runner) == false)
 				return;
 
+			if (_pickupPrefabs == null || _pickupPrefabs.Length == 0)
+				return;
+
 			var prefab = _pickupPrefabs[Random.Range(0, _pickupPrefabs.Length)];
+			if (prefab == null)
+				return;
+
 			_activePickup = Runner.Spawn(prefab, _spawnPoint.position, _spawnPoint.rotation);
 		}
 	}

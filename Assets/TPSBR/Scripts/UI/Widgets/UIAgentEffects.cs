@@ -1,12 +1,13 @@
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace TPSBR.UI
 {
 	public class UIAgentEffects : UIWidget
 	{
-		// PRIVATE METHODS
+		// PRIVATE MEMBERS
 
 		[SerializeField]
 		private CanvasGroup _hitGroup;
@@ -19,7 +20,7 @@ namespace TPSBR.UI
 		[SerializeField]
 		private UIBehaviour _lowHealthGroup;
 		[SerializeField]
-		private float _lowHealthTreshold = 20f;
+		private float _lowHealthTreshold = 25f;
 		[SerializeField]
 		private TextMeshProUGUI _heal;
 		[SerializeField]
@@ -41,7 +42,26 @@ namespace TPSBR.UI
 		[SerializeField]
 		private AudioSetup _deathSound;
 
+		[Header("Tactical Low-Health Atmosphere")]
+		[SerializeField]
+		private Image _lowHealthVignetteImage;
+		[SerializeField]
+		private CanvasGroup _lowHealthCanvasGroup;
+		[SerializeField]
+		private AudioSource _heartbeatAudioSource;
+		[SerializeField]
+		private AudioClip _heartbeatClip;
+		[SerializeField]
+		private AudioClip _gaspClip;
+		[SerializeField]
+		private Color _bloodColorNormal = new Color(0.78f, 0.05f, 0.05f, 1f);
+		[SerializeField]
+		private Color _bloodColorCritical = new Color(0.95f, 0.02f, 0.02f, 1f);
+
 		private UIHitDirection _hitDirection;
+		private bool _wasInCriticalState;
+		private float _currentHeartbeatVolume;
+		private UIFader _existingFader;
 
 		// PUBLIC METHODS
 
@@ -93,7 +113,7 @@ namespace TPSBR.UI
 			_deathGroup.SetActive(agent.Health.IsAlive == false);
 			_hitDirection.UpdateDirection(agent);
 
-			_lowHealthGroup.SetActive(agent.Health.IsAlive == true && agent.Health.CurrentHealth < _lowHealthTreshold);
+			UpdateLowHealthAtmosphere(agent);
 			_eyesFlashOverlay.alpha = agent.Senses.EyesFlashValue;
 		}
 
@@ -104,6 +124,8 @@ namespace TPSBR.UI
 			base.OnInitialize();
 
 			_hitDirection = GetComponentInChildren<UIHitDirection>(true);
+
+			InitializeLowHealthComponents();
 		}
 
 		protected override void OnVisible()
@@ -117,9 +139,149 @@ namespace TPSBR.UI
 			_deathGroup.SetActive(false);
 			_heal.SetActive(false);
 			_shield.SetActive(false);
+
+			if (_heartbeatAudioSource != null && _heartbeatAudioSource.isPlaying)
+			{
+				_heartbeatAudioSource.Stop();
+			}
+			_currentHeartbeatVolume = 0f;
+			_wasInCriticalState = false;
 		}
 
 		// PRIVATE METHODS
+
+		private void InitializeLowHealthComponents()
+		{
+			if (_lowHealthGroup != null)
+			{
+				if (_lowHealthVignetteImage == null)
+				{
+					_lowHealthVignetteImage = _lowHealthGroup.GetComponent<Image>();
+				}
+
+				if (_lowHealthCanvasGroup == null)
+				{
+					_lowHealthCanvasGroup = _lowHealthGroup.GetComponent<CanvasGroup>();
+				}
+
+				if (_heartbeatAudioSource == null)
+				{
+					_heartbeatAudioSource = _lowHealthGroup.GetComponentInChildren<AudioSource>();
+				}
+
+				if (_existingFader == null)
+				{
+					_existingFader = _lowHealthGroup.GetComponent<UIFader>();
+					if (_existingFader != null)
+					{
+						// Disable old generic fader so our synchronized dynamic blood pulse takes full control
+						_existingFader.enabled = false;
+					}
+				}
+
+				if (_lowHealthVignetteImage != null)
+				{
+					_lowHealthVignetteImage.color = _bloodColorNormal;
+				}
+			}
+		}
+
+		private void UpdateLowHealthAtmosphere(Agent agent)
+		{
+			bool isAlive = agent != null && agent.Health != null && agent.Health.IsAlive;
+			float currentHealth = isAlive ? agent.Health.CurrentHealth : 0f;
+			bool isInCriticalState = isAlive && currentHealth <= _lowHealthTreshold && currentHealth > 0f;
+
+			if (isInCriticalState)
+			{
+				float severity = Mathf.Clamp01((_lowHealthTreshold - currentHealth) / _lowHealthTreshold);
+
+				// Ensure low health group is active first
+				if (_lowHealthGroup != null && _lowHealthGroup.gameObject.activeSelf == false)
+				{
+					_lowHealthGroup.SetActive(true);
+				}
+
+				// One-shot gasp / visceral intake on first entering critical state
+				if (_wasInCriticalState == false)
+				{
+					_wasInCriticalState = true;
+					if (_gaspClip != null && _heartbeatAudioSource != null && _heartbeatAudioSource.isActiveAndEnabled)
+					{
+						_heartbeatAudioSource.PlayOneShot(_gaspClip, 0.95f);
+					}
+				}
+
+				// Synchronized cardiac pulse wave
+				// Frequency escalates from 4.8 rad/s (~46 BPM) to 8.2 rad/s (~78 BPM)
+				float pulseFreq = Mathf.Lerp(4.8f, 8.2f, severity);
+				float rawWave = Mathf.Sin(Time.time * pulseFreq);
+				// Shaped heartbeat curve: sharp attack, gentle decay
+				float pulse = Mathf.Pow(Mathf.Clamp01(rawWave), 1.5f);
+
+				// Blood Vignette Alpha & Tint
+				float minAlpha = Mathf.Lerp(0.18f, 0.38f, severity);
+				float maxAlpha = Mathf.Lerp(0.55f, 0.88f, severity);
+				float targetAlpha = Mathf.Lerp(minAlpha, maxAlpha, pulse);
+
+				if (_lowHealthCanvasGroup != null)
+				{
+					_lowHealthCanvasGroup.alpha = targetAlpha;
+				}
+				else if (_lowHealthVignetteImage != null)
+				{
+					Color c = Color.Lerp(_bloodColorNormal, _bloodColorCritical, severity);
+					c.a = targetAlpha;
+					_lowHealthVignetteImage.color = c;
+				}
+
+				// Looping Heartbeat Audio
+				if (_heartbeatAudioSource != null && _heartbeatClip != null)
+				{
+					if (_heartbeatAudioSource.isPlaying == false)
+					{
+						_heartbeatAudioSource.clip = _heartbeatClip;
+						_heartbeatAudioSource.loop = true;
+						_heartbeatAudioSource.Play();
+					}
+
+					float targetVol = Mathf.Lerp(0.45f, 1.0f, severity);
+					_currentHeartbeatVolume = Mathf.MoveTowards(_currentHeartbeatVolume, targetVol, Time.deltaTime * 3.0f);
+					_heartbeatAudioSource.volume = _currentHeartbeatVolume;
+					_heartbeatAudioSource.pitch = Mathf.Lerp(0.96f, 1.25f, severity);
+				}
+			}
+			else
+			{
+				_wasInCriticalState = false;
+
+				if (_currentHeartbeatVolume > 0f)
+				{
+					_currentHeartbeatVolume = Mathf.MoveTowards(_currentHeartbeatVolume, 0f, Time.deltaTime * 3.5f);
+					if (_heartbeatAudioSource != null)
+					{
+						_heartbeatAudioSource.volume = _currentHeartbeatVolume;
+						if (_currentHeartbeatVolume <= 0.001f && _heartbeatAudioSource.isPlaying)
+						{
+							_heartbeatAudioSource.Stop();
+						}
+					}
+				}
+
+				if (_lowHealthCanvasGroup != null && _lowHealthCanvasGroup.alpha > 0f)
+				{
+					_lowHealthCanvasGroup.alpha = Mathf.MoveTowards(_lowHealthCanvasGroup.alpha, 0f, Time.deltaTime * 3.5f);
+					if (_lowHealthCanvasGroup.alpha <= 0.001f && _lowHealthGroup != null && _lowHealthGroup.gameObject.activeSelf)
+					{
+						_lowHealthGroup.SetActive(false);
+					}
+				}
+				else if (_lowHealthGroup != null && _lowHealthGroup.gameObject.activeSelf && _currentHeartbeatVolume <= 0.001f)
+				{
+					_lowHealthGroup.SetActive(false);
+				}
+			}
+		}
 
 		private void ShowHit(CanvasGroup group, float targetAlpha)
 		{

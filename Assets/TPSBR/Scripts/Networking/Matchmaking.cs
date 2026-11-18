@@ -52,7 +52,7 @@ namespace TPSBR
 
 		public void CreateSession(SessionRequest request)
 		{
-			if (request.GameMode != GameMode.Server && request.GameMode != GameMode.Host)
+			if (request.GameMode != GameMode.Server && request.GameMode != GameMode.Host && request.GameMode != GameMode.Single)
 				return;
 
 			request.UserID      = Context.PlayerData.UserID;

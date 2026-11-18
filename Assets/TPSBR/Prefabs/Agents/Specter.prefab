@@ -1646,12 +1646,16 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 115746968317296794, guid: b9f04dd6fe389b04b8d0b0bfed89e770, type: 3}
       propertyPath: NetworkedBehaviours.Array.size
-      value: 12
+      value: 13
       objectReference: {fileID: 0}
     - target: {fileID: 115746968317296794, guid: b9f04dd6fe389b04b8d0b0bfed89e770, type: 3}
       propertyPath: 'NetworkedBehaviours.Array.data[11]'
       value: 
       objectReference: {fileID: 8475987433912177683}
+    - target: {fileID: 115746968317296794, guid: b9f04dd6fe389b04b8d0b0bfed89e770, type: 3}
+      propertyPath: 'NetworkedBehaviours.Array.data[12]'
+      value: 
+      objectReference: {fileID: 4720662308596099006}
     - target: {fileID: 2916103335147620007, guid: b9f04dd6fe389b04b8d0b0bfed89e770, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -1869,6 +1873,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7628791449586931694, guid: b9f04dd6fe389b04b8d0b0bfed89e770, type: 3}
   m_PrefabInstance: {fileID: 5962503691769372297}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &4720662308596099006 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1386045318431013175, guid: b9f04dd6fe389b04b8d0b0bfed89e770, type: 3}
+  m_PrefabInstance: {fileID: 5962503691769372297}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 581c809d24ddee048802bcabcf3beef8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TPSBR.WeaponInspectController
 --- !u!4 &4758100473812260442 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1204495951674001619, guid: b9f04dd6fe389b04b8d0b0bfed89e770, type: 3}

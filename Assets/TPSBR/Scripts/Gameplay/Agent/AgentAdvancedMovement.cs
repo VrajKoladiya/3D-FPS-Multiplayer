@@ -118,7 +118,7 @@ namespace TPSBR
 
 		public void OnDespawned()
 		{
-			ResetState();
+			ResetMovementState();
 		}
 
 		public void OnFixedUpdate()
@@ -127,7 +127,7 @@ namespace TPSBR
 			{
 				if (IsSliding == true || IsMantling == true)
 				{
-					ResetState();
+					ResetMovementState();
 				}
 				return;
 			}
@@ -348,7 +348,7 @@ namespace TPSBR
 			}
 		}
 
-		private void ResetState()
+		private void ResetMovementState()
 		{
 			IsSliding    = false;
 			IsMantling   = false;

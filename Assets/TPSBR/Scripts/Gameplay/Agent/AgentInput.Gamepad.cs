@@ -36,6 +36,7 @@ namespace TPSBR
 			_renderInput.ToggleSide    |= gamepad.yButton.isPressed;
 			_renderInput.Sprint        |= gamepad.leftStickButton != null && gamepad.leftStickButton.isPressed;
 			_renderInput.Slide         |= gamepad.rightStickButton != null && gamepad.rightStickButton.isPressed;
+			_renderInput.Inspect       |= gamepad.dpad.up.isPressed;
 		}
 	}
 }
