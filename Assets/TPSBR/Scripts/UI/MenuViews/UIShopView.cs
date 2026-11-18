@@ -83,6 +83,10 @@ namespace TPSBR.UI
 		[SerializeField]
 		private Sprite _smgIcon;
 		[SerializeField]
+		private Sprite _katanaIcon;
+		[SerializeField]
+		private Sprite _handgunIcon;
+		[SerializeField]
 		private Sprite _fragIcon;
 		[SerializeField]
 		private Sprite _smokeIcon;
@@ -524,6 +528,24 @@ namespace TPSBR.UI
 				Description = "880 RPM high-cadence rapid fire submachine gun. Blistering close-quarters shredder.",
 				Price = 1000,
 				Icon = _smgIcon != null ? _smgIcon : _rifleIcon
+			});
+
+			_catalog.Add(new ShopItem {
+				ID = "shop_wpn_tactical_handgun",
+				DisplayName = "TAC-9 Combat Handgun",
+				Category = EShopCategory.Weapons,
+				Description = "Military 9x19mm tactical handgun with 15-round double-stack magazine, MIL-STD-1913 Picatinny rail, slide blowback recoil, and glowing tritium night sights.",
+				Price = 800,
+				Icon = _handgunIcon != null ? _handgunIcon : _smgIcon
+			});
+
+			_catalog.Add(new ShopItem {
+				ID = "shop_wpn_katana",
+				DisplayName = "Tactical Katana",
+				Category = EShopCategory.Weapons,
+				Description = "Hand-forged folded Japanese Damascus steel with razor Hamon temper line and 2x2 twill carbon-fiber hilt. Devastating silent close-combat blade.",
+				Price = 1500,
+				Icon = _katanaIcon != null ? _katanaIcon : _rifleIcon
 			});
 
 			_catalog.Add(new ShopItem {

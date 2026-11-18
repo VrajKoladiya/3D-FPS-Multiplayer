@@ -1,0 +1,3 @@
+newmtl MilitaryPistolMat
+Kd 1.0 1.0 1.0
+map_Kd military_baseColor.png

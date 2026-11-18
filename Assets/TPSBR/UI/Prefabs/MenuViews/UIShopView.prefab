@@ -2558,6 +2558,8 @@ MonoBehaviour:
   _sniperIcon: {fileID: 21300000, guid: 46b7bf5c452958e40bfc1d8c5a401344, type: 3}
   _shotgunIcon: {fileID: 21300000, guid: 02e8ade0ffca705409493fdd2537e1f6, type: 3}
   _smgIcon: {fileID: 21300000, guid: d813327ae6ad8c9409d6e34ff06a2631, type: 3}
+  _katanaIcon: {fileID: 0}
+  _handgunIcon: {fileID: 21300000, guid: 5af7691f56bf7eb4cbc90b1218cd608b, type: 3}
   _fragIcon: {fileID: 21300000, guid: a1711740241702c4fab2b55a1f337b6c, type: 3}
   _smokeIcon: {fileID: 21300000, guid: 8dd10bb38594fbf4db8adbd1a95a9556, type: 3}
   _bundleIcon: {fileID: 21300000, guid: 731ef1295da73e54a9baa0e8f9fe367a, type: 3}

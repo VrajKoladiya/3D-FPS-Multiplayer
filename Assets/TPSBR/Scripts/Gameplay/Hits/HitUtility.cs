@@ -40,6 +40,7 @@ namespace TPSBR
 		Shotgun,
 		Sniper,
 		ShrinkingArea,
+		Melee,
 	}
 
 	public interface IHitTarget
