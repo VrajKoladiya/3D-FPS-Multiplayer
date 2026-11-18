@@ -1,0 +1,49 @@
+# Military Olive-Drab / Gunmetal Armor
+newmtl M_Crate_Armor
+Kd 0.160 0.180 0.200
+Ks 0.8 0.8 0.8
+Ns 60.0
+Ke 0.0 0.0 0.0
+
+# Heavy Dark Industrial Steel
+newmtl M_Crate_DarkSteel
+Kd 0.080 0.090 0.100
+Ks 0.8 0.8 0.8
+Ns 60.0
+Ke 0.0 0.0 0.0
+
+# Reinforced Hazard Orange / Dark Bumpers
+newmtl M_Crate_Bumpers
+Kd 0.280 0.140 0.050
+Ks 0.8 0.8 0.8
+Ns 60.0
+Ke 0.0 0.0 0.0
+
+# Polished Chrome Hydraulic Piston Shafts
+newmtl M_Crate_Chrome
+Kd 0.850 0.880 0.900
+Ks 0.8 0.8 0.8
+Ns 60.0
+Ke 0.0 0.0 0.0
+
+# Tactical Foam Inset
+newmtl M_Crate_Interior
+Kd 0.050 0.060 0.070
+Ks 0.8 0.8 0.8
+Ns 60.0
+Ke 0.0 0.0 0.0
+
+# Emissive Pulsing Red
+newmtl M_Crate_NeonRed
+Kd 1.000 0.050 0.020
+Ks 0.8 0.8 0.8
+Ns 60.0
+Ke 1.000 0.050 0.020
+
+# Emissive Cyberpunk Cyan
+newmtl M_Crate_NeonCyan
+Kd 0.000 0.850 1.000
+Ks 0.8 0.8 0.8
+Ns 60.0
+Ke 0.000 0.850 1.000
+
