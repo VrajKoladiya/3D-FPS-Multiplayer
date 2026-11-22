@@ -97,7 +97,7 @@ namespace TPSBR
 
 		[Header("Aim")]
 		[SerializeField]
-		private float _defaultFOV = 72f;
+		private float _defaultFOV = 75f;
 		[SerializeField]
 		private float _aimFOV = 45f;
 		[SerializeField]

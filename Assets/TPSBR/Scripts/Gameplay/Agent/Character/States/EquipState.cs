@@ -15,7 +15,11 @@ namespace TPSBR
 		protected override int GetClipID()
 		{
 			int pendingWeaponSlot = _weapons.PendingWeaponSlot;
-			if (pendingWeaponSlot > 2)
+			if (pendingWeaponSlot == 3)
+			{
+				pendingWeaponSlot = 2; // Katana uses rifle set
+			}
+			else if (pendingWeaponSlot > 3)
 			{
 				pendingWeaponSlot = 1; // For grenades we use pistol set
 			}

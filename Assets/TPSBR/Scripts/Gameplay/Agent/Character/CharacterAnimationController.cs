@@ -230,6 +230,9 @@ namespace TPSBR
 				return;
 
 			Transform weaponHandle = _weapons.CurrentWeaponHandle;
+			if (weaponHandle == null)
+				return;
+
 			if (HasInputAuthority == true || _agent.IsObserved == true)
 			{
 				weaponHandle.localRotation = _weapons.CurrentWeaponBaseRotation;
@@ -250,7 +253,7 @@ namespace TPSBR
 			}
 
 			Transform leftHandTarget = _weapons.CurrentWeapon.LeftHandTarget;
-			if (leftHandTarget != null)
+			if (leftHandTarget != null && _leftLowerArm != null && _leftHand != null && _leftUpperArm != null)
 			{
 				bool leftSide = _agent.LeftSide;
 

@@ -13,7 +13,9 @@ namespace TPSBR
 
 		protected override int GetClipID()
 		{
-			if (_weapons.CurrentWeaponSlot > 2)
+			if (_weapons.CurrentWeaponSlot == 3)
+				return 2; // Katana uses rifle set
+			if (_weapons.CurrentWeaponSlot > 3)
 				return 1; // For grenades we use pistol set
 
 			return Mathf.Max(0, _weapons.CurrentWeaponSlot);

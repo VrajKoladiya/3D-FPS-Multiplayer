@@ -24,8 +24,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1328888641347161309}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.02, y: -0.15, z: 0.02}
+  m_LocalRotation: {x: -0.22323382, y: 0.9422737, z: -0.24025793, w: 0.06755067}
+  m_LocalPosition: {x: 0.04, y: -0.02, z: -0.12}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -55,8 +55,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1337416028602278349}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.04, y: 0.05, z: 0.85}
+  m_LocalRotation: {x: 0.14335415, y: -0.09246154, z: -0.16491011, w: -0.9714449}
+  m_LocalPosition: {x: 0.11279882, y: 0.20995933, z: 0.57799053}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -159,10 +159,10 @@ MonoBehaviour:
   _aimFOV: 55
   _displayName: Tactical Katana
   _nameShortcut: KTNA
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 4ff836da4e2203e468a76ec213abb11d, type: 3}
   _pickupCollider: {fileID: 9173282903594746356}
   _pickupInterpolationTarget: {fileID: 2992147190130603221}
-  _pickupPrefab: {fileID: 0}
+  _pickupPrefab: {fileID: 4293421684965784907, guid: 3eeab8129a6871e4f8c7d5e5260906d8, type: 3}
   _attackRate: 2.2
   _attackRange: 2.8
   _attackRadius: 0.55
@@ -315,8 +315,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6294942595561845682}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.13002951, y: -0.08641011, z: 0.011376107, w: 0.98767215}
-  m_LocalPosition: {x: 0.04, y: -0.06, z: 0.12}
+  m_LocalRotation: {x: 0.14335415, y: -0.09246154, z: -0.16491011, w: -0.9714449}
+  m_LocalPosition: {x: 0.04, y: 0.04, z: 0.06}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

@@ -118,16 +118,16 @@ namespace TPSBR.UI
 
 		private void OnFiringRangeButton()
 		{
-			Debug.Log("[UIMainMenuView] Launching Firing Range session...");
+			Debug.Log("[UIMainMenuView] Launching Firing Range session in Singleplayer mode...");
 
 			var request = new SessionRequest
 			{
 				DisplayName  = "Firing Range",
 				SessionName  = $"FiringRange_{UnityEngine.Random.Range(1000, 9999)}",
-				GameMode     = Fusion.GameMode.Host,
+				GameMode     = Fusion.GameMode.Single,
 				GameplayType = EGameplayType.Deathmatch,
 				MaxPlayers   = 1,
-				ScenePath    = "TPSBR/Scenes/Game",
+				ScenePath    = "TPSBR/Scenes/ModernWarzone_City",
 			};
 
 			Context.Matchmaking.CreateSession(request);

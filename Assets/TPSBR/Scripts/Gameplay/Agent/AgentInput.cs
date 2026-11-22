@@ -613,6 +613,11 @@ namespace TPSBR
 			if (keyboard.qKey.wasPressedThisFrame == true)
 				return (byte)(_agent.Weapons.PreviousWeaponSlot + 1); // Fast switch
 
+			if (keyboard.gKey.wasPressedThisFrame == true)
+			{
+				return CycleGrenades();
+			}
+
 			int weaponSlot = -1;
 
 			if (keyboard.digit1Key.wasPressedThisFrame == true) { weaponSlot = 0; }
@@ -621,31 +626,52 @@ namespace TPSBR
 			if (keyboard.digit4Key.wasPressedThisFrame == true) { weaponSlot = 3; }
 			if (keyboard.digit5Key.wasPressedThisFrame == true) { weaponSlot = 4; }
 
-			if (weaponSlot < 0 && keyboard.gKey.wasPressedThisFrame == true)
-			{
-				weaponSlot = 3; // Cycle grenades
-			}
-
 			if (weaponSlot < 0)
 				return 0;
 
-			if (weaponSlot <= 2)
-				return (byte)(weaponSlot + 1); // Standard weapon switch
-
-			// Grenades (grenades are under slot 5, 6, 7 - but we cycle them with 4 numped key)
+			// Slot 3 (Katana / Melee weapon)
 			if (weaponSlot == 3)
 			{
-				int pendingWeapon = _agent.Weapons.PendingWeaponSlot;
-				int grenadesStart = IsCyclingGrenades == true && pendingWeapon < 7 ? Mathf.Max(pendingWeapon, 4) : 4;
-
-				int grenadeToSwitch = _agent.Weapons.GetNextWeaponSlot(grenadesStart, 4);
-
-				_grenadesCyclingStartTime = Time.time;
-
-				if (grenadeToSwitch > 0 && grenadeToSwitch != pendingWeapon)
+				if (_agent.Weapons.HasWeapon(3) == true)
 				{
-					return (byte)(grenadeToSwitch + 1);
+					return 4; // Switch to Slot 3 (input.Weapon - 1 = 3)
 				}
+				else
+				{
+					return CycleGrenades(); // Fallback to grenade cycling if no melee equipped
+				}
+			}
+
+			if (weaponSlot <= 2)
+				return (byte)(weaponSlot + 1); // Standard weapon switch (1 -> Slot 0, 2 -> Slot 1, 3 -> Slot 2)
+
+			if (weaponSlot == 4)
+			{
+				if (_agent.Weapons.HasWeapon(4) == true)
+				{
+					return 5;
+				}
+				else
+				{
+					return CycleGrenades();
+				}
+			}
+
+			return 0;
+		}
+
+		private byte CycleGrenades()
+		{
+			int pendingWeapon = _agent.Weapons.PendingWeaponSlot;
+			int grenadesStart = IsCyclingGrenades == true && pendingWeapon < 7 ? Mathf.Max(pendingWeapon, 4) : 4;
+
+			int grenadeToSwitch = _agent.Weapons.GetNextWeaponSlot(grenadesStart, 4);
+
+			_grenadesCyclingStartTime = Time.time;
+
+			if (grenadeToSwitch > 0 && grenadeToSwitch != pendingWeapon)
+			{
+				return (byte)(grenadeToSwitch + 1);
 			}
 
 			return 0;

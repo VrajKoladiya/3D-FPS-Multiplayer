@@ -65,6 +65,26 @@ namespace TPSBR.UI
 		{
 			UpdateThumbnails(weapons, agentInput);
 
+			var meleeWeapon = weapons.CurrentWeapon as MeleeWeapon;
+			if (meleeWeapon != null)
+			{
+				_weaponGroup.SetVisibility(true);
+				_magazineAmmo.text = "∞";
+				_weaponAmmo.text = "MELEE";
+				_ammoProgress.fillAmount = 1f;
+
+				if (meleeWeapon.GetInstanceID() != _lastWeaponSlot)
+				{
+					_weaponIcon.sprite = meleeWeapon.Icon;
+					_weaponIconShadow.sprite = meleeWeapon.Icon;
+					_weaponName.text = meleeWeapon.DisplayName;
+					_weaponClass.text = "MELEE";
+
+					_lastWeaponSlot = meleeWeapon.GetInstanceID();
+				}
+				return;
+			}
+
 			var currentWeapon = weapons.CurrentWeapon as FirearmWeapon;
 			if (currentWeapon == null)
 			{

@@ -92,15 +92,31 @@ namespace TPSBR.UI
 
 		private void OnCreateButton()
 		{
+			int maxPlayers = 16;
+			if (System.Int32.TryParse(_maxPlayers.text, out int parsedMax))
+			{
+				maxPlayers = parsedMax;
+			}
+
+			GameMode gameMode = GameMode.Host;
+			if (_dedicatedServer.isOn == true)
+			{
+				gameMode = GameMode.Server;
+			}
+			else if (maxPlayers <= 1)
+			{
+				gameMode = GameMode.Single;
+			}
+
 			var request = new SessionRequest
 			{
 				DisplayName  = _gameName.text,
-				GameMode     = _dedicatedServer.isOn == true ? GameMode.Server : GameMode.Host,
+				GameMode     = gameMode,
 				GameplayType = (EGameplayType) (_gameplay.value + 1),
-				MaxPlayers   = System.Int32.Parse(_maxPlayers.text),
+				MaxPlayers   = maxPlayers,
 				ScenePath    = _mapSetups[_maps.Selection].ScenePath,
 			};
-;
+
 			Context.Matchmaking.CreateSession(request);
 		}
 
@@ -120,7 +136,7 @@ namespace TPSBR.UI
 			if (System.Int32.TryParse(_maxPlayers.text, out int maxPlayers) == false)
 				return false;
 
-			if (maxPlayers < 2 || maxPlayers > mapSetup.MaxPlayers)
+			if (maxPlayers < 1 || maxPlayers > mapSetup.MaxPlayers)
 				return false;
 
 			if (_gameName.text.Length < 5)
@@ -173,7 +189,7 @@ namespace TPSBR.UI
 				_mapDetail.SetData(mapSetup);
 				_mapDetail.SetActive(true);
 
-				_maxPlayers.text = mapSetup.RecommendedPlayers.ToString();
+				_maxPlayers.text = "1";
 			}
 			else
 			{

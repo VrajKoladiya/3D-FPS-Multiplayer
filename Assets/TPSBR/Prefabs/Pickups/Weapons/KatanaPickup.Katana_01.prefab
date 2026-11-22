@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1453897810601426049}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: WeaponRoot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -45,7 +45,7 @@ GameObject:
   - component: {fileID: 7465812075622032609}
   - component: {fileID: 3196473892137182302}
   - component: {fileID: 189952010430731777}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: KatanaPickup.Katana_01
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -164,7 +164,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -181,7 +181,7 @@ GameObject:
   - component: {fileID: 7170467011164265604}
   - component: {fileID: 5674827028991918044}
   - component: {fileID: 4594480396341365395}
-  m_Layer: 0
+  m_Layer: 12
   m_Name: Visuals
   m_TagString: Untagged
   m_Icon: {fileID: 0}

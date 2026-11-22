@@ -398,7 +398,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: Vanguard
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 0}
     m_RemovedGameObjects:
     - {fileID: 8052919063169752864, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
     - {fileID: 7173563121953590919, guid: ae02aef1211f3264a935ca8d5f12b077, type: 3}
