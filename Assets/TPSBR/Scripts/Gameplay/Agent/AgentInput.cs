@@ -629,32 +629,12 @@ namespace TPSBR
 			if (weaponSlot < 0)
 				return 0;
 
-			// Slot 3 (Katana / Melee weapon)
-			if (weaponSlot == 3)
-			{
-				if (_agent.Weapons.HasWeapon(3) == true)
-				{
-					return 4; // Switch to Slot 3 (input.Weapon - 1 = 3)
-				}
-				else
-				{
-					return CycleGrenades(); // Fallback to grenade cycling if no melee equipped
-				}
-			}
-
 			if (weaponSlot <= 2)
-				return (byte)(weaponSlot + 1); // Standard weapon switch (1 -> Slot 0, 2 -> Slot 1, 3 -> Slot 2)
+				return (byte)(weaponSlot + 1); // Standard weapon switch
 
-			if (weaponSlot == 4)
+			if (weaponSlot == 3 || weaponSlot == 4)
 			{
-				if (_agent.Weapons.HasWeapon(4) == true)
-				{
-					return 5;
-				}
-				else
-				{
-					return CycleGrenades();
-				}
+				return CycleGrenades();
 			}
 
 			return 0;

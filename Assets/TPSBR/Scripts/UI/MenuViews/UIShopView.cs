@@ -83,8 +83,6 @@ namespace TPSBR.UI
 		[SerializeField]
 		private Sprite _smgIcon;
 		[SerializeField]
-		private Sprite _katanaIcon;
-		[SerializeField]
 		private Sprite _handgunIcon;
 		[SerializeField]
 		private Sprite _browningIcon;
@@ -548,15 +546,6 @@ namespace TPSBR.UI
 				Description = "Iconic military sidearm featuring two-tone satin chrome frame, blued slide, external hammer strike action, tilting barrel lockup, and 13-round double-stack magazine.",
 				Price = 950,
 				Icon = _browningIcon != null ? _browningIcon : (_handgunIcon != null ? _handgunIcon : _smgIcon)
-			});
-
-			_catalog.Add(new ShopItem {
-				ID = "shop_wpn_katana",
-				DisplayName = "Tactical Katana",
-				Category = EShopCategory.Weapons,
-				Description = "Hand-forged folded Japanese Damascus steel with razor Hamon temper line and 2x2 twill carbon-fiber hilt. Devastating silent close-combat blade.",
-				Price = 1500,
-				Icon = _katanaIcon != null ? _katanaIcon : _rifleIcon
 			});
 
 			_catalog.Add(new ShopItem {

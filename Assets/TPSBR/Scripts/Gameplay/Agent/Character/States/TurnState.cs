@@ -176,13 +176,9 @@ namespace TPSBR
 		private int GetClipID()
 		{
 			int currentWeaponSlot = _weapons.CurrentWeaponSlot;
-			if (currentWeaponSlot == 3)
+			if (currentWeaponSlot > 2)
 			{
-				currentWeaponSlot = 2; // Katana uses rifle set
-			}
-			else if (currentWeaponSlot > 3)
-			{
-				currentWeaponSlot = 1; // For grenades we use pistol set
+				currentWeaponSlot = 1;
 			}
 
 			if (currentWeaponSlot < 0)

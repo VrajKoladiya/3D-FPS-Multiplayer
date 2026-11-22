@@ -75,11 +75,7 @@ namespace TPSBR
 		public override int GetSetID()
 		{
 			int currentWeaponSlot = _weapons.CurrentWeaponSlot;
-			if (currentWeaponSlot == 3)
-			{
-				currentWeaponSlot = 2; // Katana uses rifle set
-			}
-			else if (currentWeaponSlot > 3)
+			if (currentWeaponSlot > 2)
 			{
 				currentWeaponSlot = 1; // For grenades we use pistol set
 			}
@@ -279,7 +275,6 @@ namespace TPSBR
 				case 0: { multiplier = 1.0f;  break; }
 				case 1: { multiplier = 0.95f; break; }
 				case 2: { multiplier = 0.9f;  break; }
-				case 3: { multiplier = 1.0f;  break; } // Katana agile speed
 			}
 
 			if (_agent != null && _agent.AdvancedMovement != null && _agent.AdvancedMovement.IsSprinting == true)

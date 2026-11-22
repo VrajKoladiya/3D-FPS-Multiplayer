@@ -1296,7 +1296,7 @@ namespace TPSBR.Editor
 				GameObject instance = PrefabUtility.InstantiatePrefab(pickupPrefab) as GameObject;
 				instance.name = "TacticalHandgunPickup_FiringRange";
 				instance.transform.SetParent(pickupsRoot, false);
-				// Table position next to Katana (-2.2, 0.95, 0.6)
+				// Table position (-2.2, 0.95, 0.6)
 				instance.transform.localPosition = new Vector3(-1.75f, 0.95f, 0.60f);
 				instance.transform.localRotation = Quaternion.Euler(0f, 35f, 0f);
 
@@ -1321,8 +1321,8 @@ namespace TPSBR.Editor
 				string text = File.ReadAllText(scriptPath);
 				if (!text.Contains("shop_wpn_tactical_handgun"))
 				{
-					string target = "_catalog.Add(new ShopItem {\r\n\t\t\t\tID = \"shop_wpn_katana\",";
-					if (!text.Contains(target)) target = "_catalog.Add(new ShopItem {\n\t\t\t\tID = \"shop_wpn_katana\",";
+					string target = "_catalog.Add(new ShopItem {\r\n\t\t\t\tID = \"shop_wpn_frag\",";
+					if (!text.Contains(target)) target = "_catalog.Add(new ShopItem {\n\t\t\t\tID = \"shop_wpn_frag\",";
 
 					string insertion = @"_catalog.Add(new ShopItem {
 				ID = ""shop_wpn_tactical_handgun"",
@@ -1330,7 +1330,7 @@ namespace TPSBR.Editor
 				Category = EShopCategory.Weapons,
 				Description = ""Military 9x19mm tactical handgun with 15-round double-stack magazine, MIL-STD-1913 Picatinny rail, slide blowback recoil, and glowing tritium night sights."",
 				Price = 800,
-				Icon = _katanaIcon != null ? _katanaIcon : _rifleIcon
+				Icon = _handgunIcon != null ? _handgunIcon : _smgIcon
 			});
 
 			" + target;

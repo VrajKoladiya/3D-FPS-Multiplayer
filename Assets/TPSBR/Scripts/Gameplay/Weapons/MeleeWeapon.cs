@@ -147,7 +147,7 @@ namespace TPSBR
 		{
 			base.OnWeaponArmed();
 
-			// Play katana draw ring
+			// Play draw sound
 			if (_drawSound != null && _drawSound.Clips.SafeCount() > 0)
 			{
 				PlaySound(_drawSound);
