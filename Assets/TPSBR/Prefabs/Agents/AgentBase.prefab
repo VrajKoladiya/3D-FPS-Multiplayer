@@ -5146,9 +5146,11 @@ MonoBehaviour:
     RightFoot: {fileID: 0}
   _cameraChangeDuration: 0.15
   _firstPerson: 1
-  _firstPersonEyeOffset: {x: 0, y: 0.05, z: 0.1}
-  _neckLeverRadius: 0.1
-  _lookDownForwardBoost: 0.42
+  _firstPersonStraightOffset: {x: 0, y: -0.068, z: 0.142}
+  _firstPersonLookUpOffset: {x: 0, y: 0.132, z: 0}
+  _firstPersonLookDownOffset: {x: 0, y: 0.0209, z: 0.412}
+  _lookUpPitchAngle: 60
+  _lookDownPitchAngle: 30
   _enableProceduralSway: 1
   _swayAmount: 0.012
   _bobAmount: 0.02

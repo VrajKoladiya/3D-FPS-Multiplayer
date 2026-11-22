@@ -62,21 +62,31 @@ namespace TPSBR
 		[SerializeField]
 		private float _cameraChangeDuration = 0.3f;
 
-		[Header("First Person (FPS) - AAA Camera Control")]
+		[Header("First Person (FPS) - Dynamic Camera Positions")]
 		[SerializeField]
 		private bool    _firstPerson = true;
 		[SerializeField]
-		private Vector3 _firstPersonEyeOffset = new Vector3(0f, 0.05f, 0.10f);
+		private Vector3 _firstPersonStraightOffset = new Vector3(0f, -0.068f, 0.142f);
 		[SerializeField]
-		private float   _neckLeverRadius = 0.10f;
+		private Vector3 _firstPersonLookUpOffset   = new Vector3(0f, 0.132f, 0f);
 		[SerializeField]
-		private float   _lookDownForwardBoost = 0.42f;
+		private Vector3 _firstPersonLookDownOffset = new Vector3(0f, 0.0209f, 0.412f);
+		[SerializeField]
+		private float   _lookUpPitchAngle = 60.0f;
+		[SerializeField]
+		private float   _lookDownPitchAngle = 30.0f;
 		[SerializeField]
 		private bool    _enableProceduralSway = true;
 		[SerializeField]
 		private float   _swayAmount = 0.012f;
 		[SerializeField]
 		private float   _bobAmount = 0.02f;
+
+		public Vector3 FirstPersonStraightOffset { get => _firstPersonStraightOffset; set => _firstPersonStraightOffset = value; }
+		public Vector3 FirstPersonLookUpOffset   { get => _firstPersonLookUpOffset; set => _firstPersonLookUpOffset = value; }
+		public Vector3 FirstPersonLookDownOffset { get => _firstPersonLookDownOffset; set => _firstPersonLookDownOffset = value; }
+		public float   LookUpPitchAngle          { get => _lookUpPitchAngle; set => _lookUpPitchAngle = value; }
+		public float   LookDownPitchAngle        { get => _lookDownPitchAngle; set => _lookDownPitchAngle = value; }
 
 		public bool IsFirstPerson
 		{
@@ -392,36 +402,40 @@ namespace TPSBR
 				Quaternion lookRot = _thirdPersonView.CameraHandle != null ? _thirdPersonView.CameraHandle.rotation : transform.rotation;
 				Quaternion yawRot  = Quaternion.Euler(0.0f, transform.eulerAngles.y, 0.0f);
 
-				// Extract pitch in -89 to +89 degrees range (+ is looking down, - is looking up)
-				float pitch = lookRot.eulerAngles.x;
-				if (pitch > 180.0f) pitch -= 360.0f;
+				// Directly get authoritative pitch from KCC RenderData, falling back to localEulerAngles / world lookRot
+				float pitch = 0f;
+				if (_characterController != null)
+				{
+					pitch = _characterController.RenderData.LookPitch;
+				}
+				else if (_thirdPersonView.CameraHandle != null)
+				{
+					pitch = _thirdPersonView.CameraHandle.localEulerAngles.x;
+					if (pitch > 180.0f) pitch -= 360.0f;
+				}
+				else
+				{
+					pitch = lookRot.eulerAngles.x;
+					if (pitch > 180.0f) pitch -= 360.0f;
+				}
 
-				Vector3 dynamicOffset = _firstPersonEyeOffset;
-
-				// AAA Kinematic Neck-Arc Lever Arm (Call of Duty / Apex Legends architecture):
-				// The human head rotates around the cervical spine (neck_01), not the eye pupils.
-				float pitchRad = pitch * Mathf.Deg2Rad;
+				Vector3 dynamicOffset;
 				if (pitch > 0.0f)
 				{
-					// Looking down:
-					// As pitch tilts downward, orbit forward along neck arc past the chest plane
-					// to completely clear the tactical chest rig and vest (AAA Foot-Presence architecture)
-					float downFactor = Mathf.Clamp01(pitch / 85.0f);
-
-					float forwardArc  = _neckLeverRadius * Mathf.Sin(pitchRad) + (_lookDownForwardBoost * downFactor);
-					float verticalArc = 0.04f * downFactor;
-
-					dynamicOffset.z += forwardArc;
-					dynamicOffset.y += verticalArc;
+					// Niche jov tyare (Looking down): rapidly and smoothly reaches full look-down offset by _lookDownPitchAngle (30 deg)
+					float downFactor = Mathf.Clamp01(pitch / _lookDownPitchAngle);
+					dynamicOffset = Vector3.Lerp(_firstPersonStraightOffset, _firstPersonLookDownOffset, downFactor);
 				}
 				else if (pitch < 0.0f)
 				{
-					// Looking up:
-					// Keep camera safely forward and clear of the collar/cervical spine so the vest/collar never enters the view frustum.
-					// Hands and weapon remain naturally centered in the viewport when aiming up at the sky.
-					float upFactor = Mathf.Clamp01(-pitch / 85.0f);
-					dynamicOffset.z += 0.03f * upFactor;
-					dynamicOffset.y += 0.03f * upFactor;
+					// Upper jov tyare (Looking up): smoothly interpolate between straight and look-up offset
+					float upFactor = Mathf.Clamp01(-pitch / _lookUpPitchAngle);
+					dynamicOffset = Vector3.Lerp(_firstPersonStraightOffset, _firstPersonLookUpOffset, upFactor);
+				}
+				else
+				{
+					// Same jov tyare (Looking straight): exact horizontal forward offset
+					dynamicOffset = _firstPersonStraightOffset;
 				}
 
 				// Procedural Breathing & Movement Bobbing
@@ -518,15 +532,13 @@ namespace TPSBR
 				}
 			}
 
-			// Decoupled First-Person Shadow Management (Call of Duty / Apex Legends architecture):
-			// Keeps the head and accessories enabled so they cast a realistic full-body shadow on the ground,
-			// while using ShadowsOnly so they never obstruct the first-person camera view.
+			// Keep character head, face, helmet and accessories fully active and rendered!
 			foreach (var r in _headRenderers)
 			{
 				if (r != null)
 				{
 					r.enabled = true;
-					r.shadowCastingMode = _firstPerson ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
+					r.shadowCastingMode = ShadowCastingMode.On;
 				}
 			}
 
@@ -582,13 +594,20 @@ namespace TPSBR
 				// so that the belt and thighs never clip into the camera, while leaving the upper body untouched.
 				if (_firstPerson == true && _pelvisTransform != null)
 				{
-					Quaternion lookRot = _thirdPersonView.CameraHandle != null ? _thirdPersonView.CameraHandle.rotation : transform.rotation;
-					float pitch = lookRot.eulerAngles.x;
-					if (pitch > 180.0f) pitch -= 360.0f;
-
-					if (pitch > 25.0f)
+					float pitch = 0f;
+					if (_characterController != null)
 					{
-						float downFactor = Mathf.InverseLerp(25.0f, 85.0f, pitch);
+						pitch = _characterController.RenderData.LookPitch;
+					}
+					else if (_thirdPersonView.CameraHandle != null)
+					{
+						pitch = _thirdPersonView.CameraHandle.localEulerAngles.x;
+						if (pitch > 180.0f) pitch -= 360.0f;
+					}
+
+					if (pitch > 20.0f)
+					{
+						float downFactor = Mathf.InverseLerp(20.0f, _lookDownPitchAngle, pitch);
 						_pelvisTransform.localPosition = _pelvisInitialLocalPos - new Vector3(0f, 0.04f * downFactor, 0.14f * downFactor);
 					}
 					else
