@@ -5,7 +5,7 @@ using UnityStandardAssets.Characters.FirstPerson;
 public class FlyingRigidbodyFirstPersonController : MonoBehaviour
 {
 
-    private Rigidbody rigidbody;
+    private new Rigidbody rigidbody;
     private RigidbodyFirstPersonController rigidbodyFPC;
     private HeadBob headBob;
 

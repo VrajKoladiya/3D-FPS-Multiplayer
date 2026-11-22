@@ -14,7 +14,7 @@ public class ForceToAcessibleVolume : MonoBehaviour {
 	private Vector3 previousPosition;
 
 	private bool outsideVolume = false;
-	private Rigidbody rigidbody;
+	private new Rigidbody rigidbody;
 	
 	void Start()
 	{

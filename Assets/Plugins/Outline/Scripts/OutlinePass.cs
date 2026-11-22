@@ -95,6 +95,93 @@ namespace Plugins.Outline
 			}
 		}
 
+#pragma warning disable 0618, 0672
+		public override void Execute(ScriptableRenderContext context, ref RenderingData renderingData)
+		{
+			if (_objects.Count == 0)
+				return;
+			if (_feature.Resources == null)
+				return;
+
+			CommandBuffer cmd = CommandBufferPool.Get("Outline");
+			_commandBuffer = cmd;
+
+			RenderTextureDescriptor desc = renderingData.cameraData.cameraTargetDescriptor;
+			desc.shadowSamplingMode = ShadowSamplingMode.None;
+			desc.depthBufferBits    = 0;
+			desc.colorFormat        = RenderTextureFormat.R8;
+			desc.msaaSamples        = 1;
+
+			cmd.GetTemporaryRT(OutlineConstants.MaskTexId, desc, FilterMode.Bilinear);
+			cmd.GetTemporaryRT(OutlineConstants.TempTexId, desc, FilterMode.Bilinear);
+
+			RenderTargetIdentifier maskIdentifier  = OutlineConstants.MaskTex;
+			RenderTargetIdentifier tempIdentifier  = OutlineConstants.TempTex;
+			RenderTargetIdentifier colorIdentifier = renderingData.cameraData.renderer.cameraColorTargetHandle;
+
+			for (int i = 0; i < _objects.Count; i++)
+			{
+				OutlineObject outlineObject = _objects[i];
+
+				if (outlineObject.Settings.UpdateMode != EOutlineUpdateMode.None)
+				{
+					outlineObject.Renderers.Clear();
+
+					if (outlineObject.Settings.UpdateMode == EOutlineUpdateMode.Self)
+					{
+						Renderer renderer = outlineObject.GameObject.GetComponent<Renderer>();
+						if (renderer != null && outlineObject.GameObject.GetComponentInParent<IgnoreOutline>() == null)
+						{
+							outlineObject.Renderers.Add(renderer);
+						}
+					}
+					else
+					{
+						outlineObject.GameObject.GetComponentsInChildren<Renderer>(true, outlineObject.Renderers);
+
+						for (int j = outlineObject.Renderers.Count - 1; j >= 0; --j)
+						{
+							if (outlineObject.Renderers[j].GetComponentInParent<IgnoreOutline>() != null)
+							{
+								outlineObject.Renderers.RemoveAt(j);
+							}
+						}
+					}
+				}
+
+				if (outlineObject.Renderers.Count == 0)
+					continue;
+
+				cmd.SetRenderTarget(maskIdentifier, RenderBufferLoadAction.DontCare, RenderBufferStoreAction.Store);
+				cmd.ClearRenderTarget(false, true, Color.clear);
+
+				RenderObject(outlineObject);
+
+				_materialProperties.SetFloat(OutlineConstants.WidthId, outlineObject.Settings.Width);
+				_materialProperties.SetColor(OutlineConstants.ColorId, outlineObject.Settings.Color);
+				_materialProperties.SetFloat(OutlineConstants.IntensityId, outlineObject.Settings.Intensity);
+
+				cmd.SetGlobalFloatArray(OutlineConstants.SamplesId, OutlineResources.GetSamples(outlineObject.Settings.Width));
+				cmd.SetGlobalTexture(OutlineConstants.MaskTexId, maskIdentifier);
+
+				cmd.SetRenderTarget(tempIdentifier, RenderBufferLoadAction.DontCare, RenderBufferStoreAction.Store);
+				cmd.SetGlobalTexture(OutlineConstants.MainTexId, maskIdentifier);
+				cmd.DrawProcedural(Matrix4x4.identity, _feature.Resources.OutlineMaterial, OutlineConstants.OutlineShaderHPassId, MeshTopology.Triangles, 3, 1, _materialProperties);
+
+				cmd.SetRenderTarget(colorIdentifier, RenderBufferLoadAction.Load, RenderBufferStoreAction.Store);
+				cmd.SetGlobalTexture(OutlineConstants.MainTexId, tempIdentifier);
+				cmd.DrawProcedural(Matrix4x4.identity, _feature.Resources.OutlineMaterial, OutlineConstants.OutlineShaderVPassId, MeshTopology.Triangles, 3, 1, _materialProperties);
+			}
+
+			cmd.ReleaseTemporaryRT(OutlineConstants.MaskTexId);
+			cmd.ReleaseTemporaryRT(OutlineConstants.TempTexId);
+
+			context.ExecuteCommandBuffer(cmd);
+			CommandBufferPool.Release(cmd);
+			_commandBuffer = null;
+		}
+#pragma warning restore 0618, 0672
+
 		private void ExecutePass(PassData data, UnsafeGraphContext context)
 		{
 			_commandBuffer = CommandBufferHelpers.GetNativeCommandBuffer(context.cmd);
