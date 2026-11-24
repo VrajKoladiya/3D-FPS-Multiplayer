@@ -61,3 +61,11 @@ MonoBehaviour:
     _agentPrefab:
       RawGuidValue: 238d2d3218cad7b448a8e24b19a144f9
     _menuAgentPrefab: {fileID: 4750917248731039542, guid: a52d058d5a2d1544d8f943f0c100fcb5, type: 3}
+  - _id: Agent.Hi3D
+    _displayName: Hi-3D Striker
+    _description: Elite cybernetic frontline agent equipped with high-density mesh
+      armor and next-generation tactical combat systems.
+    _icon: {fileID: 21300000, guid: ab50fbd86fb552a459cf8482102ffbc3, type: 3}
+    _agentPrefab:
+      RawGuidValue: b233420c3bf0606458ea158d6e234e1c
+    _menuAgentPrefab: {fileID: 1297957020530159088, guid: 986643a6cf2824a41b8b19b0a93a8977, type: 3}

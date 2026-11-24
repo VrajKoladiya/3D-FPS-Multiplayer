@@ -729,7 +729,7 @@ namespace TPSBR.Editor
 			if (agentPrefabProp != null)
 			{
 				var guidProp = agentPrefabProp.FindPropertyRelative("RawGuidValue");
-				if (guidProp != null)
+				if (guidProp != null && guidProp.propertyType == SerializedPropertyType.String)
 				{
 					guidProp.stringValue = guid;
 				}
