@@ -8,6 +8,7 @@ namespace TPSBR
 	public struct BodyHitData : INetworkStruct
 	{
 		public PlayerRef  Instigator;
+		public byte       InstigatorBotID;
 
 		public EHitAction Action           { get { return (EHitAction)_actionAndDamage.GetByte(0); }                       set { _actionAndDamage.SetByte(0, (byte)value); } }
 		public bool       IsCritical       { get { return _actionAndDamage.IsBitSet(8); }                                  set { _actionAndDamage.SetBit(8, value); } }
@@ -109,6 +110,16 @@ namespace TPSBR
 			_regenTickTimer = TickTimer.CreateFromSeconds(Runner, _regenCombatDelay);
 		}
 
+		public void ResetHealthAndShield()
+		{
+			if (HasStateAuthority == false)
+				return;
+
+			SetHealth(_maxHealth);
+			SetShield(_startShield);
+			_regenTickTimer = default;
+		}
+
 		public override void CopyBackingFieldsToState(bool firstTime)
 		{
 			base.CopyBackingFieldsToState(firstTime);
@@ -149,6 +160,42 @@ namespace TPSBR
 			{
 				hitData.Amount = 0;
 				return;
+			}
+
+			if (Context != null && Context.GameplayMode != null && Context.GameplayMode.IsWarmup == true)
+			{
+				if (hitData.Action == EHitAction.Damage)
+				{
+					if (hitData.HitType == EHitType.Suicide && hitData.Amount >= 1000f && HasStateAuthority == true)
+					{
+						Context.GameplayMode.TeleportAgentToSafeSpawn(_agent);
+						ResetHealthAndShield();
+					}
+
+					hitData.Amount = 0;
+					return;
+				}
+			}
+
+			if (hitData.Action == EHitAction.Damage && _agent != null && _agent.TeamID > 0 &&
+				hitData.HitType != EHitType.Suicide && hitData.HitType != EHitType.ShrinkingArea &&
+				hitData.Instigator != (IHitInstigator)this)
+			{
+				byte attackerTeam = hitData.InstigatorTeamID;
+				if (attackerTeam == 0 && Context != null && Context.NetworkGame != null)
+				{
+					var attackerPlayer = Context.NetworkGame.GetPlayer(hitData.InstigatorRef, hitData.InstigatorBotID);
+					if (attackerPlayer != null)
+					{
+						attackerTeam = attackerPlayer.TeamID;
+					}
+				}
+
+				if (attackerTeam == _agent.TeamID)
+				{
+					hitData.Amount = 0;
+					return;
+				}
 			}
 
 			ApplyHit(ref hitData);
@@ -206,7 +253,7 @@ namespace TPSBR
 
 			// Hit taken effects (blood) is shown immediately for local player, for other
 			// effects (hit number, crosshair hit effect) we are waiting for server confirmation
-			if (hit.InstigatorRef == Context.LocalPlayerRef && Runner.IsForward == true)
+			if (hit.InstigatorBotID == 0 && hit.InstigatorRef.IsRealPlayer == true && hit.InstigatorRef == Context.LocalPlayerRef && Runner.IsForward == true)
 			{
 				HitTaken?.Invoke(hit);
 			}
@@ -226,6 +273,7 @@ namespace TPSBR
 				Direction        = hit.Direction,
 				RelativePosition = hit.Position != Vector3.zero ? hit.Position - transform.position : Vector3.zero,
 				Instigator       = hit.InstigatorRef,
+				InstigatorBotID  = hit.InstigatorBotID,
 			};
 
 			int hitIndex = _hitCount % _hitData.Length;
@@ -292,9 +340,10 @@ namespace TPSBR
 					Position      = transform.position + bodyHitData.RelativePosition,
 					Direction     = bodyHitData.Direction,
 					Normal        = -bodyHitData.Direction,
-					Target        = this,
-					InstigatorRef = bodyHitData.Instigator,
-					IsFatal       = i == _hitCount && CurrentHealth <= 0f,
+					Target          = this,
+					InstigatorRef   = bodyHitData.Instigator,
+					InstigatorBotID = bodyHitData.InstigatorBotID,
+					IsFatal         = i == _hitCount && CurrentHealth <= 0f,
 				};
 
 				OnHitTaken(hitData);
@@ -306,21 +355,22 @@ namespace TPSBR
 		private void OnHitTaken(HitData hit)
 		{
 			// For local player, HitTaken was already called when applying hit
-			if (hit.InstigatorRef != Context.LocalPlayerRef)
+			bool isLocal = hit.InstigatorBotID == 0 && hit.InstigatorRef.IsRealPlayer == true && hit.InstigatorRef == Context.LocalPlayerRef;
+			if (isLocal == false)
 			{
 				HitTaken?.Invoke(hit);
 			}
 
 			// We use _hitData buffer to inform instigator about successful hit as this needs
 			// to be synchronized over network as well (e.g. when spectating other players)
-			if (hit.InstigatorRef.IsRealPlayer == true && hit.InstigatorRef == Context.ObservedPlayerRef)
+			if (hit.InstigatorBotID == 0 && hit.InstigatorRef.IsRealPlayer == true && hit.InstigatorRef == Context.ObservedPlayerRef)
 			{
 				var instigator = hit.Instigator;
 
 				if (instigator == null)
 				{
-					var player = Context.NetworkGame.GetPlayer(hit.InstigatorRef);
-					instigator = player != null ? player.ActiveAgent.Health as IHitInstigator : null;
+					var player = Context.NetworkGame.GetPlayer(hit.InstigatorRef, hit.InstigatorBotID);
+					instigator = player != null && player.ActiveAgent != null ? player.ActiveAgent.Health as IHitInstigator : null;
 				}
 
 				if (instigator != null)

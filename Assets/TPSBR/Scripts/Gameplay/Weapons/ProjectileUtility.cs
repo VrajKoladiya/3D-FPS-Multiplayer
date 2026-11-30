@@ -50,7 +50,7 @@ namespace TPSBR
 			for (int i = hitCount - 1; i >= 0; --i)
 			{
 				LagCompensatedHit hit = hits[i];
-				if (hit.Hitbox != null &&  hit.Hitbox.Root != null &&  hit.Hitbox.Root.Object != null &&  hit.Hitbox.Root.Object.InputAuthority == owner)
+				if (owner.IsRealPlayer == true && hit.Hitbox != null &&  hit.Hitbox.Root != null &&  hit.Hitbox.Root.Object != null &&  hit.Hitbox.Root.Object.InputAuthority == owner)
 				{
 					hits.RemoveAt(i);
 					--hitCount;

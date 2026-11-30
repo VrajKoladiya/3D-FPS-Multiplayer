@@ -1,6 +1,7 @@
 namespace TPSBR
 {
 	using System.Collections.Generic;
+	using UnityEngine;
 
 	public class DeathmatchGameplayMode : GameplayMode
 	{
@@ -12,15 +13,48 @@ namespace TPSBR
 
 		private DeathmatchComparer _playerComparer = new DeathmatchComparer();
 
+		// PUBLIC METHODS
+
+		public int GetEffectiveScoreLimit()
+		{
+			if (IsTeamMode == false)
+				return ScoreLimit;
+
+			int scaled = 100 + Mathf.Max(0, TeamSize - 1) * 50;
+			return ScoreLimit > 0 ? Mathf.Min(ScoreLimit, scaled) : scaled;
+		}
+
 		// GameplayMode INTERFACE
 
 		protected override void AgentDeath(ref PlayerStatistics victimStatistics, ref PlayerStatistics killerStatistics)
 		{
 			base.AgentDeath(ref victimStatistics, ref killerStatistics);
 
-			if (killerStatistics.IsValid == true && victimStatistics.PlayerRef != killerStatistics.PlayerRef)
+			if (Phase != EMatchPhase.Playing)
+				return;
+
+			int limit = GetEffectiveScoreLimit();
+			if (limit <= 0)
+				return;
+
+			if (IsTeamMode == true)
 			{
-				if (killerStatistics.Score >= ScoreLimit)
+				if (Team1Score >= limit)
+				{
+					SetWinningTeam(TEAM_BLUE);
+					FinishGameplay();
+				}
+				else if (Team2Score >= limit)
+				{
+					SetWinningTeam(TEAM_RED);
+					FinishGameplay();
+				}
+				return;
+			}
+
+			if (killerStatistics.IsValid == true && victimStatistics.IsSame(killerStatistics) == false)
+			{
+				if (killerStatistics.Score >= limit)
 				{
 					FinishGameplay();
 				}
@@ -34,12 +68,34 @@ namespace TPSBR
 
 		protected override void CheckWinCondition()
 		{
+			if (Phase != EMatchPhase.Playing)
+				return;
+
+			int limit = GetEffectiveScoreLimit();
+			if (limit <= 0)
+				return;
+
+			if (IsTeamMode == true)
+			{
+				if (Team1Score >= limit)
+				{
+					SetWinningTeam(TEAM_BLUE);
+					FinishGameplay();
+				}
+				else if (Team2Score >= limit)
+				{
+					SetWinningTeam(TEAM_RED);
+					FinishGameplay();
+				}
+				return;
+			}
+
 			foreach (var player in Context.NetworkGame.ActivePlayers)
 			{
 				if (player == null)
 					continue;
 
-				if (player.Statistics.Score >= ScoreLimit)
+				if (player.Statistics.Score >= limit)
 				{
 					FinishGameplay();
 					return;

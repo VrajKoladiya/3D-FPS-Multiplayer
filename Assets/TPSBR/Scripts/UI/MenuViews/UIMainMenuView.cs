@@ -127,6 +127,8 @@ namespace TPSBR.UI
 				GameMode     = Fusion.GameMode.Single,
 				GameplayType = EGameplayType.Deathmatch,
 				MaxPlayers   = 1,
+				TeamSize     = 0,
+				IsPractice   = true,
 				ScenePath    = "TPSBR/Scenes/ModernWarzone_City",
 			};
 

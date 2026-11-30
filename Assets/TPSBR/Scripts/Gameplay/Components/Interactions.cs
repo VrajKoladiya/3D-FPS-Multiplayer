@@ -112,16 +112,47 @@ namespace TPSBR
 			var fireTransform = _character.GetFireTransform(resolveRenderHistory);
 			var targetPoint = cameraTransform.Position + cameraDirection * 500f;
 
-			if (Runner.LagCompensation.Raycast(cameraTransform.Position, cameraDirection, 500f, Object.InputAuthority,
-				out LagCompensatedHit hit, _weapons.HitMask, HitOptions.IncludePhysX | HitOptions.SubtickAccuracy | HitOptions.IgnoreInputAuthority) == true)
+			if (Object.InputAuthority.IsRealPlayer == true)
 			{
-				var firingDirection = (hit.Point - fireTransform.Position).normalized;
-
-				// Check angle
-				if (Vector3.Dot(cameraDirection, firingDirection) > 0.95f)
+				if (Runner.LagCompensation.Raycast(cameraTransform.Position, cameraDirection, 500f, Object.InputAuthority,
+					out LagCompensatedHit hit, _weapons.HitMask, HitOptions.IncludePhysX | HitOptions.SubtickAccuracy | HitOptions.IgnoreInputAuthority) == true)
 				{
-					targetPoint = hit.Point;
+					var firingDirection = (hit.Point - fireTransform.Position).normalized;
+
+					// Check angle
+					if (Vector3.Dot(cameraDirection, firingDirection) > 0.95f)
+					{
+						targetPoint = hit.Point;
+					}
 				}
+			}
+			else
+			{
+				var hits = ListPool.Get<LagCompensatedHit>(8);
+				int hitCount = Runner.LagCompensation.RaycastAll(cameraTransform.Position, cameraDirection, 500f, PlayerRef.None,
+					hits, _weapons.HitMask, true, HitOptions.IncludePhysX | HitOptions.SubtickAccuracy);
+
+				float closestDistance = float.MaxValue;
+				int selfRootId = gameObject.GetInstanceID();
+
+				for (int i = 0; i < hitCount; i++)
+				{
+					var hit = hits[i];
+					if (hit.Hitbox != null && hit.Hitbox.Root != null && hit.Hitbox.Root.gameObject.GetInstanceID() == selfRootId)
+						continue;
+
+					if (hit.Distance < closestDistance)
+					{
+						var firingDirection = (hit.Point - fireTransform.Position).normalized;
+						if (Vector3.Dot(cameraDirection, firingDirection) > 0.95f)
+						{
+							closestDistance = hit.Distance;
+							targetPoint = hit.Point;
+						}
+					}
+				}
+
+				ListPool.Return(hits);
 			}
 
 			if (checkReachability == true)

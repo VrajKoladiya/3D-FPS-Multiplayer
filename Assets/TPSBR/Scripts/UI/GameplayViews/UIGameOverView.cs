@@ -30,22 +30,66 @@ namespace TPSBR.UI
 		{
 			base.OnOpen();
 
-			var winnerStatistics = GetWinner();
-			Player winner = null;
-
-			if (winnerStatistics.IsValid == true)
+			var mode = Context.GameplayMode;
+			if (mode != null && mode.IsTeamMode == true)
 			{
-				winner = Context.NetworkGame.GetPlayer(winnerStatistics.PlayerRef);
-			}
+				byte winTeam = mode.WinningTeam;
+				if (winTeam == 0 && mode.Team1Score != mode.Team2Score)
+				{
+					winTeam = mode.Team1Score > mode.Team2Score ? GameplayMode.TEAM_BLUE : GameplayMode.TEAM_RED;
+				}
 
-			if (winner != null)
-			{
-				_winner.text = $"Winner is {winner.Nickname}";
+				var localPlayer = Context.LocalPlayerRef.IsRealPlayer ? Context.NetworkGame.GetPlayer(Context.LocalPlayerRef) : null;
+				_winner.richText = true;
+
+				if (winTeam == GameplayMode.TEAM_BLUE || winTeam == GameplayMode.TEAM_RED)
+				{
+					string winTeamName = winTeam == GameplayMode.TEAM_BLUE
+						? "<color=#4DA6FF>BLUE TEAM</color>"
+						: "<color=#FF5555>RED TEAM</color>";
+
+					string outcomePrefix = string.Empty;
+					if (localPlayer != null && localPlayer.TeamID != 0)
+					{
+						outcomePrefix = localPlayer.TeamID == winTeam
+							? "<color=#55FF88>VICTORY!</color>  "
+							: "<color=#FF6666>DEFEAT!</color>  ";
+					}
+
+					string scoreSuffix = mode is DeathmatchGameplayMode
+						? $" ({mode.Team1Score} - {mode.Team2Score})"
+						: string.Empty;
+
+					_winner.text = $"{outcomePrefix}{winTeamName} WINS!{scoreSuffix}";
+				}
+				else
+				{
+					_winner.text = mode is DeathmatchGameplayMode
+						? $"MATCH DRAW ({mode.Team1Score} - {mode.Team2Score})"
+						: "MATCH DRAW";
+				}
+
 				_winnerGroup.SetActive(true);
 			}
 			else
 			{
-				_winnerGroup.SetActive(false);
+				var winnerStatistics = GetWinner();
+				Player winner = null;
+
+				if (winnerStatistics.IsValid == true)
+				{
+					winner = Context.NetworkGame.GetPlayer(winnerStatistics);
+				}
+
+				if (winner != null)
+				{
+					_winner.text = $"Winner is {winner.Nickname}";
+					_winnerGroup.SetActive(true);
+				}
+				else
+				{
+					_winnerGroup.SetActive(false);
+				}
 			}
 
 			PlaySound(_openSound);

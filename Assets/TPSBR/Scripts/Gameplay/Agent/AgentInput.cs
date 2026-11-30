@@ -308,6 +308,15 @@ namespace TPSBR
 			// Store previous fixed input as a base. This will be compared agaisnt new fixed input.
 			_previousFixedInput = _fixedInput;
 
+			if (_agent.IsBot == true)
+			{
+				if (HasStateAuthority == true && _agent.BotController != null && Runner.Stage == SimulationStages.Forward)
+				{
+					_fixedInput = _agent.BotController.ComputeInput();
+				}
+				return;
+			}
+
 			if (Object.InputAuthority == PlayerRef.None)
 				return;
 

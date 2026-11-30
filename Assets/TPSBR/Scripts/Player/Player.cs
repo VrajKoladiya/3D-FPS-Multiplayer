@@ -13,9 +13,13 @@ namespace TPSBR
 		public TickTimer RespawnTimer;
 		public TickTimer KillsInRowCooldown;
 
-		public bool      IsValid           { get { return PlayerRef.IsRealPlayer; } }
+		public bool      IsValid           { get { return PlayerRef.IsRealPlayer || BotID > 0; } }
 		public bool      IsAlive           { get { return _flags.IsBitSet(0); } set { _flags.SetBit(0, value); } }
 		public bool      IsEliminated      { get { return _flags.IsBitSet(1); } set { _flags.SetBit(1, value); } }
+		public bool      IsBot             { get { return BotID > 0; } }
+
+		public byte      TeamID            { get { return (byte)((_flags >> 2) & 0x03); } set { _flags = (byte)((_flags & ~0x0C) | ((value & 0x03) << 2)); } }
+		public byte      BotID             { get { return (byte)((_flags >> 4) & 0x0F); } set { _flags = (byte)((_flags & ~0xF0) | ((value & 0x0F) << 4)); } }
 
 		public byte      Kills             { get { return _packedA.GetByte( 0); } set { _packedA.SetByte( 0, value); } }
 		public byte      Deaths            { get { return _packedA.GetByte( 8); } set { _packedA.SetByte( 8, value); } }
@@ -29,6 +33,14 @@ namespace TPSBR
 		private byte     _flags;
 		private uint     _packedA;
 		private uint     _packedB;
+
+		public bool IsSame(PlayerStatistics other)
+		{
+			if (BotID > 0 || other.BotID > 0)
+				return BotID == other.BotID;
+
+			return PlayerRef == other.PlayerRef;
+		}
 	}
 
 	public sealed class Player : PlayerInterestManager, IPlayer, IContextBehaviour
@@ -39,13 +51,18 @@ namespace TPSBR
 		public string           Nickname       { get; private set; }
 		public SceneContext     Context        { get; set; }
 		public Agent            ActiveAgent    => _activeAgent;
-		public bool             IsInitialized  => _initCounter <= 0;
+		public bool             IsInitialized  => IsBot == true || _initCounter <= 0;
 		public bool             IsSynchronized => SyncToken != default;
+		public bool             IsBot          => BotID > 0;
 
 		[Networked]
 		public NetworkPrefabRef AgentPrefab    { get; set; }
 		[Networked]
 		public PlayerStatistics Statistics     { get; private set; }
+		[Networked]
+		public byte             TeamID         { get; set; }
+		[Networked]
+		public byte             BotID          { get; set; }
 
 		// PRIVATE MEMBERS
 
@@ -59,6 +76,7 @@ namespace TPSBR
 		private byte      _syncToken;
 		private Agent     _activeAgent;
 		private PlayerRef _observePlayer;
+		private byte      _observeBotId;
 		private Vector3   _lastViewPosition;
 		private Vector3   _lastViewDirection;
 		private Agent     _platformAgent;
@@ -93,23 +111,53 @@ namespace TPSBR
 			Statistics = statistics;
 		}
 
-		public void SetObservedPlayer(PlayerRef playerRef)
+		public void SetObservedPlayer(PlayerRef playerRef, byte botId = 0)
 		{
-			if (playerRef.IsRealPlayer == false)
+			if (playerRef.IsRealPlayer == false && botId == 0)
 			{
 				playerRef = Object.InputAuthority;
 			}
 
-			if (playerRef == _observePlayer)
+			if (playerRef == _observePlayer && botId == _observeBotId)
 				return;
 
-			RPC_SetObservedPlayer(playerRef);
+			RPC_SetObservedPlayer(playerRef, botId);
+		}
+
+		public void SetTeam(byte teamId)
+		{
+			TeamID = teamId;
+
+			var statistics = Statistics;
+			statistics.TeamID = teamId;
+			Statistics = statistics;
+		}
+
+		public void InitializeBot(byte botId, string botNickname, NetworkPrefabRef agentPrefab, byte teamId)
+		{
+			BotID = botId;
+			TeamID = teamId;
+			UserID = $"bot_{botId}";
+			Nickname = botNickname;
+			NetworkedNickname = botNickname;
+			AgentPrefab = agentPrefab;
+			SyncToken = 1;
+			_syncToken = 1;
+			_initCounter = 0;
+
+			var statistics = new PlayerStatistics();
+			statistics.PlayerRef = PlayerRef.None;
+			statistics.BotID = botId;
+			statistics.TeamID = teamId;
+			Statistics = statistics;
 		}
 
 		public void Refresh()
 		{
 			PlayerStatistics statistics = Statistics;
 			statistics.PlayerRef = Object.InputAuthority;
+			statistics.BotID = BotID;
+			statistics.TeamID = TeamID;
 			Statistics = statistics;
 		}
 
@@ -131,8 +179,14 @@ namespace TPSBR
 			_syncToken      = default;
 			_activeAgent    = activeAgent;
 			_observePlayer  = Object.InputAuthority;
+			_observeBotId   = BotID;
 			_playerDataSent = false;
-			_initCounter    = 10;
+			_initCounter    = IsBot == true ? 0 : 10;
+
+			if (IsBot == true)
+			{
+				Nickname = NetworkedNickname.Value;
+			}
 
 			if (HasInputAuthority == true)
 			{
@@ -161,12 +215,12 @@ namespace TPSBR
 				_initCounter = Mathf.Max(0, _initCounter - 1);
 			}
 
-			if (IsProxy == true)
+			if (IsProxy == true || IsBot == true)
 				return;
 
 			var observedAgent = activeAgent;
 
-			var observedPlayer = Context.NetworkGame.GetPlayer(_observePlayer);
+			var observedPlayer = Context.NetworkGame.GetPlayer(_observePlayer, _observeBotId);
 			if (observedPlayer != null && observedPlayer.ActiveAgent != null && observedPlayer.ActiveAgent.Object != null)
 			{
 				observedAgent = observedPlayer.ActiveAgent;
@@ -237,6 +291,7 @@ namespace TPSBR
 			{
 				_activeAgent   = activeAgent;
 				_observePlayer = Object.InputAuthority;
+				_observeBotId  = BotID;
 
 				if (_activeAgent != null)
 				{
@@ -291,9 +346,10 @@ namespace TPSBR
 		}
 
 		[Rpc(RpcSources.StateAuthority | RpcSources.InputAuthority, RpcTargets.StateAuthority | RpcTargets.InputAuthority, Channel = RpcChannel.Reliable)]
-		public void RPC_SetObservedPlayer(PlayerRef player)
+		public void RPC_SetObservedPlayer(PlayerRef player, byte botId)
 		{
 			_observePlayer = player;
+			_observeBotId = botId;
 		}
 	}
 }

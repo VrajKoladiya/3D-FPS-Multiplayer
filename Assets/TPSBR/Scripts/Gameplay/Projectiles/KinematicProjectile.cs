@@ -16,6 +16,8 @@ namespace TPSBR
 		protected ProjectileData _data { get; private set; }
 		[Networked][OnChangedRender(nameof(OnBounceCountChanged))]
 		protected int            _bounceCount { get; private set; }
+		[Networked]
+		private   byte           _ownerBotID { get; set; }
 
 		// PRIVATE MEMBERS
 
@@ -82,6 +84,8 @@ namespace TPSBR
 			_hitType = hitType;
 
 			_ownerObjectInstanceID = owner != null ? owner.gameObject.GetInstanceID() : 0;
+			var ownerAgent = owner != null ? owner.GetComponent<Agent>() : null;
+			_ownerBotID = ownerAgent != null ? ownerAgent.BotID : (byte)0;
 
 			_data = data;
 			_bounceCount = default;
@@ -257,7 +261,7 @@ namespace TPSBR
 
 			if (hitDamage > 0f)
 			{
-				var player = Context.NetworkGame.GetPlayer(Object.InputAuthority);
+				var player = Context.NetworkGame.GetPlayer(Object.InputAuthority, _ownerBotID);
 				var owner = player != null ? player.ActiveAgent : null;
 
 				if (owner != null)
@@ -325,7 +329,15 @@ namespace TPSBR
 				{
 					if (HasStateAuthority == true)
 					{
-						Runner.Spawn(networkBehaviour, position, Quaternion.LookRotation(normal), Object.InputAuthority);
+						byte botId = _ownerBotID;
+						Runner.Spawn(networkBehaviour, position, Quaternion.LookRotation(normal), Object.InputAuthority, onBeforeSpawned: (runner, obj) =>
+						{
+							var explosion = obj.GetComponent<Explosion>();
+							if (explosion != null)
+							{
+								explosion.SetOwnerBotID(botId);
+							}
+						});
 					}
 				}
 				else

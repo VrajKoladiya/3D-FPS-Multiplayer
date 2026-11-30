@@ -43,6 +43,8 @@ namespace TPSBR
 	[Serializable]
 	public sealed class MapSetup
 	{
+		public const int MAX_PLAYERS_CAP = 8;
+
 		// PUBLIC MEMBERS
 
 		public string ID                  => _id;
@@ -50,8 +52,8 @@ namespace TPSBR
 		public string DisplayName         => _displayName;
 		public string Description         => _description;
 		public Sprite Image               => _image;
-		public int    RecommendedPlayers  => _recommendedPlayers;
-		public int    MaxPlayers          => _maxPlayers;
+		public int    RecommendedPlayers  => Mathf.Clamp(_recommendedPlayers, 1, MAX_PLAYERS_CAP);
+		public int    MaxPlayers          => Mathf.Clamp(_maxPlayers, 1, MAX_PLAYERS_CAP);
 		public bool   ShowInMapSelection  => _showInMapSelection;
 
 		// PRIVATE MEMBERS
@@ -67,9 +69,9 @@ namespace TPSBR
 		[SerializeField]
 		private Sprite _image;
 		[SerializeField]
-		private int _recommendedPlayers = 100;
+		private int _recommendedPlayers = 8;
 		[SerializeField]
-		private int _maxPlayers = 200;
+		private int _maxPlayers = 8;
 		[SerializeField]
 		private bool _showInMapSelection = true;
 	}

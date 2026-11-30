@@ -34,6 +34,15 @@ namespace TPSBR
 
 
 		private TickTimer  _despawnTimer;
+		[Networked]
+		private byte       _ownerBotID { get; set; }
+
+		// PUBLIC METHODS
+
+		public void SetOwnerBotID(byte botId)
+		{
+			_ownerBotID = botId;
+		}
 
 		// NetworkBehaviour INTERFACE
 
@@ -70,7 +79,7 @@ namespace TPSBR
 			int count = Runner.LagCompensation.OverlapSphere(position, _outerRadius, Object.InputAuthority, hits, _hitMask);
 			bool damageFalloff = _innerRadius < _outerRadius && _innerHitValue != _outerHitValue;
 
-			var player = Context.NetworkGame.GetPlayer(Object.InputAuthority);
+			var player = Context.NetworkGame.GetPlayer(Object.InputAuthority, _ownerBotID);
 			var owner = player != null ? player.ActiveAgent : null;
 
 			for (int i = 0; i < count; i++)

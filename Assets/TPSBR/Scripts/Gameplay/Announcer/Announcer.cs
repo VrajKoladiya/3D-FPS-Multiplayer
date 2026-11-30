@@ -46,7 +46,7 @@ namespace TPSBR
 			if (Context.Runner == null || Context.Runner.Exists(gameplayMode.Object) == false)
 				return;
 
-			if (gameplayMode.State != GameplayMode.EState.Active)
+			if (gameplayMode.State != GameplayMode.EState.Active || gameplayMode.IsWarmup == true)
 				return;
 
 			if (_context == null)

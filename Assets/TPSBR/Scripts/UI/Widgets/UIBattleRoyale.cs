@@ -55,6 +55,14 @@ namespace TPSBR.UI
 			if (Context.Runner.Exists(_battleRoyale.Object) == false)
 				return;
 
+			if (_battleRoyale.IsWarmup == true)
+			{
+				_waitingForPlayersGroup.SetActive(false);
+				_waitingForPlayersServerGroup.SetActive(false);
+				_jumpGroup.SetActive(false);
+				return;
+			}
+
 			_waitingForPlayersGroup.SetActive(_battleRoyale.HasStarted == false);
 
 			bool showServerGroup = _battleRoyale.HasStarted == false && (_battleRoyale.HasStateAuthority == true || ApplicationSettings.IsModerator == true);

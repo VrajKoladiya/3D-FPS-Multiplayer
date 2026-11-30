@@ -78,7 +78,7 @@ namespace TPSBR.UI
 
 				allStatistics.Add(statistics);
 
-				if (statistics.PlayerRef == Context.LocalPlayerRef)
+				if (statistics.IsBot == false && statistics.PlayerRef.IsRealPlayer && statistics.PlayerRef == Context.LocalPlayerRef)
 				{
 					localPlayerPosition = statistics.Position;
 				}
@@ -87,6 +87,7 @@ namespace TPSBR.UI
 			}
 
 			_totalPlayers.SetValue(playersCount);
+			UpdateTeamSummaryHeader();
 
 			allStatistics.Sort(_playerStatisticsComparer);
 
@@ -99,13 +100,7 @@ namespace TPSBR.UI
 				var count = Mathf.Min(_maxShownRecords, allStatistics.Count);
 				for (; i < count; i++)
 				{
-					var statistics = allStatistics[i];
-					var player     = Context.NetworkGame.GetPlayer(statistics.PlayerRef);
-
-					if (player != null)
-					{
-						_items[i].SetData(statistics, player.Nickname, showLives, Context.LocalPlayerRef == statistics.PlayerRef);
-					}
+					SetScoreboardItem(i, allStatistics[i], showLives);
 				}
 
 				_items.HideAll(i);
@@ -118,10 +113,7 @@ namespace TPSBR.UI
 				var i = 0;
 				for (int count = _fixedFirstPlaces; i < count; i++)
 				{
-					var statistics = allStatistics[i];
-					var player     = Context.NetworkGame.GetPlayer(statistics.PlayerRef);
-
-					_items[i].SetData(statistics, player.Nickname, showLives, Context.LocalPlayerRef == statistics.PlayerRef);
+					SetScoreboardItem(i, allStatistics[i], showLives);
 				}
 
 				_recordsGapSeparator.SetSiblingIndex(i + 2);
@@ -137,10 +129,7 @@ namespace TPSBR.UI
 
 				for (int y = secondsBlockStart; y < secondsBlockStart + aroundPlayer; i++, y++)
 				{
-					var statistics = allStatistics[y];
-					var player     = Context.NetworkGame.GetPlayer(statistics.PlayerRef);
-
-					_items[i].SetData(statistics, player.Nickname, showLives, Context.LocalPlayerRef == statistics.PlayerRef);
+					SetScoreboardItem(i, allStatistics[y], showLives);
 				}
 
 				_items.HideAll(i);
@@ -153,6 +142,90 @@ namespace TPSBR.UI
 		}
 
 		// HELPERS
+
+		private TextMeshProUGUI _teamSummaryText;
+
+		private void SetScoreboardItem(int itemIndex, PlayerStatistics statistics, bool showLives)
+		{
+			if (itemIndex < 0)
+				return;
+
+			var player = Context.NetworkGame.GetPlayer(statistics);
+			if (player == null)
+				return;
+
+			bool isLocal = statistics.IsBot == false && statistics.PlayerRef.IsRealPlayer && statistics.PlayerRef == Context.LocalPlayerRef;
+			byte teamId  = Context.GameplayMode != null && Context.GameplayMode.IsTeamMode == true ? player.TeamID : (byte)0;
+
+			_items[itemIndex].SetData(statistics, player.Nickname, showLives, isLocal, teamId);
+		}
+
+		private void UpdateTeamSummaryHeader()
+		{
+			if (Context.GameplayMode == null)
+				return;
+
+			if (_teamSummaryText == null)
+			{
+				var go = new GameObject("TeamSummaryHeader");
+				var rt = go.AddComponent<RectTransform>();
+				rt.SetParent(transform, false);
+				rt.anchorMin        = new Vector2(0.5f, 1f);
+				rt.anchorMax        = new Vector2(0.5f, 1f);
+				rt.pivot            = new Vector2(0.5f, 1f);
+				rt.anchoredPosition = new Vector2(0f, -8f);
+				rt.sizeDelta        = new Vector2(520f, 28f);
+
+				_teamSummaryText = go.AddComponent<TextMeshProUGUI>();
+				if (_livesHeader != null && _livesHeader.font != null)
+				{
+					_teamSummaryText.font = _livesHeader.font;
+				}
+				_teamSummaryText.fontSize      = 16f;
+				_teamSummaryText.fontStyle     = FontStyles.Bold;
+				_teamSummaryText.alignment     = TextAlignmentOptions.Center;
+				_teamSummaryText.richText      = true;
+				_teamSummaryText.raycastTarget = false;
+			}
+
+			var mode = Context.GameplayMode;
+			if (mode.IsWarmup == true)
+			{
+				_teamSummaryText.gameObject.SetActive(true);
+				_teamSummaryText.text = $"<color=#FFB800>WARMUP ROOM ({mode.TeamSize}v{mode.TeamSize})  •  BOTS FILL ON START</color>";
+				return;
+			}
+
+			if (mode.IsTeamMode == false)
+			{
+				_teamSummaryText.gameObject.SetActive(false);
+				return;
+			}
+
+			_teamSummaryText.gameObject.SetActive(true);
+
+			if (mode is DeathmatchGameplayMode)
+			{
+				_teamSummaryText.text = $"<color=#4DA6FF>BLUE TEAM: {mode.Team1Score}</color>     |     <color=#FF5555>RED TEAM: {mode.Team2Score}</color>";
+			}
+			else
+			{
+				int blueAlive = 0;
+				int redAlive  = 0;
+				var players   = Context.NetworkGame.ActivePlayers;
+				for (int i = 0; i < players.Count; i++)
+				{
+					var p = players[i];
+					if (p == null || p.Statistics.IsAlive == false || p.Statistics.IsEliminated == true)
+						continue;
+
+					if (p.TeamID == GameplayMode.TEAM_BLUE) blueAlive++;
+					else if (p.TeamID == GameplayMode.TEAM_RED) redAlive++;
+				}
+
+				_teamSummaryText.text = $"<color=#4DA6FF>BLUE ALIVE: {blueAlive}</color>     |     <color=#FF5555>RED ALIVE: {redAlive}</color>";
+			}
+		}
 
 		private class PlayerStatisticsComparer : IComparer<PlayerStatistics>
 		{

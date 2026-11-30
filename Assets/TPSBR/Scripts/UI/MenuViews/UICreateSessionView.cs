@@ -18,6 +18,8 @@ namespace TPSBR.UI
 		[SerializeField]
 		private TMP_Dropdown _gameplay;
 		[SerializeField]
+		private TMP_Dropdown _matchFormat;
+		[SerializeField]
 		private TMP_InputField _maxPlayers;
 		[SerializeField]
 		private UIToggle _dedicatedServer;
@@ -43,15 +45,50 @@ namespace TPSBR.UI
 
 			_createButton.onClick.AddListener(OnCreateButton);
 
+			EnsureMatchFormatDropdown();
+
+			if (_maxPlayers != null)
+			{
+				_maxPlayers.characterLimit = 1;
+				_maxPlayers.onValueChanged.AddListener(OnMaxPlayersValueChanged);
+				_maxPlayers.onEndEdit.AddListener(OnMaxPlayersEndEdit);
+
+				foreach (var label in _maxPlayers.GetComponentsInChildren<TextMeshProUGUI>(true))
+				{
+					if (label != _maxPlayers.textComponent && label.gameObject != _maxPlayers.placeholder?.gameObject &&
+						label.text.Contains("Max Players"))
+					{
+						label.text = "Max Players (Max 8)";
+						break;
+					}
+				}
+			}
+
+			if (_matchFormat != null)
+			{
+				_matchFormat.onValueChanged.AddListener(OnMatchFormatChanged);
+			}
+
 			PrepareMapData();
 		}
 
 		protected override void OnDeinitialize()
 		{
 			_maps.UpdateContent -= OnUpdateMapContent;
-			_maps.SelectionChanged += OnMapSelectionChanged;
+			_maps.SelectionChanged -= OnMapSelectionChanged;
 
 			_createButton.onClick.RemoveListener(OnCreateButton);
+
+			if (_maxPlayers != null)
+			{
+				_maxPlayers.onValueChanged.RemoveListener(OnMaxPlayersValueChanged);
+				_maxPlayers.onEndEdit.RemoveListener(OnMaxPlayersEndEdit);
+			}
+
+			if (_matchFormat != null)
+			{
+				_matchFormat.onValueChanged.RemoveListener(OnMatchFormatChanged);
+			}
 
 			base.OnDeinitialize();
 		}
@@ -92,28 +129,25 @@ namespace TPSBR.UI
 
 		private void OnCreateButton()
 		{
-			int maxPlayers = 16;
+			int teamSize = GetSelectedTeamSize();
+			int maxPlayers = teamSize * 2;
 			if (System.Int32.TryParse(_maxPlayers.text, out int parsedMax))
 			{
-				maxPlayers = parsedMax;
+				maxPlayers = Mathf.Clamp(parsedMax, 2, Networking.MAX_ROOM_PLAYERS);
+				teamSize = Mathf.Clamp(maxPlayers / 2, 1, 4);
+				maxPlayers = teamSize * 2;
 			}
 
-			GameMode gameMode = GameMode.Host;
-			if (_dedicatedServer.isOn == true)
-			{
-				gameMode = GameMode.Server;
-			}
-			else if (maxPlayers <= 1)
-			{
-				gameMode = GameMode.Single;
-			}
+			GameMode gameMode = _dedicatedServer.isOn == true ? GameMode.Server : GameMode.Host;
 
 			var request = new SessionRequest
 			{
 				DisplayName  = _gameName.text,
 				GameMode     = gameMode,
-				GameplayType = (EGameplayType) (_gameplay.value + 1),
+				GameplayType = (EGameplayType)(_gameplay.value + 1),
 				MaxPlayers   = maxPlayers,
+				TeamSize     = teamSize,
+				IsPractice   = false,
 				ScenePath    = _mapSetups[_maps.Selection].ScenePath,
 			};
 
@@ -122,9 +156,6 @@ namespace TPSBR.UI
 
 		private bool CanCreateGame()
 		{
-			//if (Context.Matchmaking.Connecting == true)
-			//	return false;
-
 			if (_maps.Selection < 0)
 				return false;
 
@@ -136,7 +167,8 @@ namespace TPSBR.UI
 			if (System.Int32.TryParse(_maxPlayers.text, out int maxPlayers) == false)
 				return false;
 
-			if (maxPlayers < 1 || maxPlayers > mapSetup.MaxPlayers)
+			int allowedMax = Mathf.Min(mapSetup.MaxPlayers, Networking.MAX_ROOM_PLAYERS);
+			if (maxPlayers < 2 || maxPlayers > allowedMax)
 				return false;
 
 			if (_gameName.text.Length < 5)
@@ -178,6 +210,21 @@ namespace TPSBR.UI
 			_gameplay.SetValueWithoutNotify(defaultOption);
 
 			ListPool.Return(options);
+
+			if (_matchFormat != null)
+			{
+				var formatOptions = ListPool.Get<string>(4);
+				formatOptions.Add("1v1 (2 Players)");
+				formatOptions.Add("2v2 (4 Players)");
+				formatOptions.Add("3v3 (6 Players)");
+				formatOptions.Add("4v4 (8 Players)");
+
+				_matchFormat.ClearOptions();
+				_matchFormat.AddOptions(formatOptions);
+				_matchFormat.SetValueWithoutNotify(0); // Default 1v1
+
+				ListPool.Return(formatOptions);
+			}
 		}
 
 		private void OnMapSelectionChanged(int index)
@@ -189,12 +236,123 @@ namespace TPSBR.UI
 				_mapDetail.SetData(mapSetup);
 				_mapDetail.SetActive(true);
 
-				_maxPlayers.text = "1";
+				int teamSize = GetSelectedTeamSize();
+				int maxAllowedTeamSize = Mathf.Clamp(Mathf.Min(mapSetup.MaxPlayers, Networking.MAX_ROOM_PLAYERS) / 2, 1, 4);
+				teamSize = Mathf.Clamp(teamSize, 1, maxAllowedTeamSize);
+
+				if (_matchFormat != null)
+				{
+					_matchFormat.SetValueWithoutNotify(teamSize - 1);
+				}
+
+				_maxPlayers.SetTextWithoutNotify((teamSize * 2).ToString());
 			}
 			else
 			{
 				_mapDetail.SetActive(false);
 			}
+		}
+
+		private void EnsureMatchFormatDropdown()
+		{
+			if (_matchFormat != null || _gameplay == null)
+				return;
+
+			GameObject clone = Instantiate(_gameplay.gameObject, _gameplay.transform.parent);
+			clone.name = "MatchFormat";
+
+			if (clone.TryGetComponent(out RectTransform formatRt) && _gameplay.TryGetComponent(out RectTransform gameplayRt))
+			{
+				formatRt.anchorMin = gameplayRt.anchorMin;
+				formatRt.anchorMax = gameplayRt.anchorMax;
+				formatRt.pivot     = gameplayRt.pivot;
+				formatRt.sizeDelta = gameplayRt.sizeDelta;
+				formatRt.anchoredPosition = gameplayRt.anchoredPosition + new Vector2(0f, -80f);
+			}
+
+			clone.transform.SetSiblingIndex(_gameplay.transform.GetSiblingIndex() + 1);
+
+			_matchFormat = clone.GetComponent<TMP_Dropdown>();
+
+			foreach (var tmp in clone.GetComponentsInChildren<TextMeshProUGUI>(true))
+			{
+				if (_matchFormat != null && tmp == _matchFormat.captionText)
+					continue;
+				if (_matchFormat != null && tmp == _matchFormat.itemText)
+					continue;
+
+				if (tmp.text.Contains("Gameplay"))
+				{
+					tmp.text = "Match Mode";
+				}
+			}
+
+			if (_dedicatedServer != null && _dedicatedServer.TryGetComponent(out RectTransform dsRt))
+			{
+				dsRt.anchoredPosition += new Vector2(0f, -80f);
+			}
+
+			if (_dedicatedServerWarning != null && _dedicatedServerWarning.TryGetComponent(out RectTransform warnRt))
+			{
+				warnRt.anchoredPosition += new Vector2(0f, -80f);
+			}
+		}
+
+		private int GetSelectedTeamSize()
+		{
+			if (_matchFormat == null)
+				return 1;
+
+			return Mathf.Clamp(_matchFormat.value + 1, 1, 4);
+		}
+
+		private void OnMatchFormatChanged(int optionIndex)
+		{
+			int teamSize = Mathf.Clamp(optionIndex + 1, 1, 4);
+			_maxPlayers.SetTextWithoutNotify((teamSize * 2).ToString());
+		}
+
+		private void OnMaxPlayersValueChanged(string rawValue)
+		{
+			if (string.IsNullOrEmpty(rawValue))
+				return;
+
+			if (System.Int32.TryParse(rawValue, out int parsed))
+			{
+				if (parsed > Networking.MAX_ROOM_PLAYERS)
+				{
+					parsed = Networking.MAX_ROOM_PLAYERS;
+					_maxPlayers.SetTextWithoutNotify(parsed.ToString());
+				}
+				else if (parsed < 1)
+				{
+					parsed = 2;
+					_maxPlayers.SetTextWithoutNotify(parsed.ToString());
+				}
+
+				int teamSize = Mathf.Clamp((parsed + 1) / 2, 1, 4);
+				if (_matchFormat != null)
+				{
+					_matchFormat.SetValueWithoutNotify(teamSize - 1);
+				}
+			}
+		}
+
+		private void OnMaxPlayersEndEdit(string rawValue)
+		{
+			int teamSize = 1;
+			if (System.Int32.TryParse(rawValue, out int parsed))
+			{
+				parsed = Mathf.Clamp(parsed, 2, Networking.MAX_ROOM_PLAYERS);
+				teamSize = Mathf.Clamp((parsed + 1) / 2, 1, 4);
+			}
+
+			if (_matchFormat != null)
+			{
+				_matchFormat.SetValueWithoutNotify(teamSize - 1);
+			}
+
+			_maxPlayers.SetTextWithoutNotify((teamSize * 2).ToString());
 		}
 
 		private void OnUpdateMapContent(int index, UIMap content)

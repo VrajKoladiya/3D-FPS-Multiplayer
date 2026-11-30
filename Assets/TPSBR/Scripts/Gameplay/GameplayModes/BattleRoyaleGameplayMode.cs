@@ -45,6 +45,13 @@ namespace TPSBR
 		private Airplane _airplane { get; set; }
 
 		private Dictionary<PlayerRef, AirplaneAgent> _airplaneAgents = new Dictionary<PlayerRef, AirplaneAgent>(byte.MaxValue);
+		private List<BotDropEntry> _pendingBotDrops = new List<BotDropEntry>(8);
+
+		private struct BotDropEntry
+		{
+			public Player    BotPlayer;
+			public TickTimer DropTimer;
+		}
 
 		private BattleRoyaleComparer _playerComparer = new BattleRoyaleComparer();
 
@@ -76,7 +83,8 @@ namespace TPSBR
 			Runner.Despawn(airplaneAgent.Object);
 			_airplaneAgents.Remove(playerRef);
 
-			var agent = SpawnAgent(playerRef, _airplane.AgentPosition.position, Quaternion.LookRotation(direction.OnlyXZ()));
+			Vector3 jumpPos = _airplane != null ? _airplane.AgentPosition.position : Vector3.up * _airplaneHeight;
+			var agent = SpawnAgent(playerRef, jumpPos, Quaternion.LookRotation(direction.OnlyXZ()));
 			agent.Jetpack.Activate();
 			agent.Character.CharacterController.AddExternalImpulse(direction.normalized * _airplaneJumpImpulse);
 
@@ -101,12 +109,36 @@ namespace TPSBR
 
 		protected override void OnActivate()
 		{
-			PrepareAirplane();
+			if (_shrinkingArea != null)
+			{
+				_shrinkingArea.Pause(true);
+			}
 
-			_shrinkingArea.Pause(true);
-
-			_waitingForPlayersCooldown = TickTimer.CreateFromSeconds(Runner, _waitingForPlayersTime);
 			HasStarted = false;
+			AirplaneActive = false;
+		}
+
+		protected override void OnMatchStarted()
+		{
+			_airplaneAgents.Clear();
+			_pendingBotDrops.Clear();
+
+			PrepareAirplane();
+			StartAirdrop();
+
+			var allPlayers = ListPool.Get<Player>(16);
+			Runner.GetAllBehaviours<Player>(allPlayers);
+
+			for (int i = 0; i < allPlayers.Count; i++)
+			{
+				var p = allPlayers[i];
+				if (p == null || (p.IsBot == false && p.IsSynchronized == false))
+					continue;
+
+				TrySpawnAgent(p);
+			}
+
+			ListPool.Return(allPlayers);
 		}
 
 		public override void FixedUpdateNetwork()
@@ -119,9 +151,25 @@ namespace TPSBR
 			if (HasStateAuthority == false)
 				return;
 
+			if (Phase == EMatchPhase.Warmup)
+				return;
+
 			if (HasStarted == false && _waitingForPlayersCooldown.ExpiredOrNotRunning(Runner) == true)
 			{
 				StartAirdrop();
+			}
+
+			if (HasStarted == true && _pendingBotDrops.Count > 0)
+			{
+				for (int i = _pendingBotDrops.Count - 1; i >= 0; i--)
+				{
+					var entry = _pendingBotDrops[i];
+					if (entry.DropTimer.ExpiredOrNotRunning(Runner) == true || AirplaneActive == false)
+					{
+						_pendingBotDrops.RemoveAt(i);
+						DropBotFromAirplane(entry.BotPlayer);
+					}
+				}
 			}
 
 			if (HasStarted == true && AirplaneActive == true && _dropCooldown.ExpiredOrNotRunning(Runner) == true)
@@ -139,7 +187,7 @@ namespace TPSBR
 
 				_forcedJumpCooldown = TickTimer.CreateFromSeconds(Runner, _forcedJumpDelay);
 
-				if (_airplaneAgents.Count == 0)
+				if (_airplaneAgents.Count == 0 && _airplane != null)
 				{
 					_airplane.DeactivateDropWindow();
 				}
@@ -159,6 +207,47 @@ namespace TPSBR
 
 		protected override void CheckWinCondition()
 		{
+			if (Phase != EMatchPhase.Playing)
+				return;
+
+			if (IsTeamMode == true)
+			{
+				bool team1Alive = false;
+				bool team2Alive = false;
+
+				foreach (var player in Context.NetworkGame.ActivePlayers)
+				{
+					if (player == null)
+						continue;
+
+					var statistics = player.Statistics;
+					if (statistics.ExtraLives > 0 || statistics.IsAlive == true || statistics.RespawnTimer.IsRunning == true)
+					{
+						if (player.TeamID == TEAM_BLUE) team1Alive = true;
+						else if (player.TeamID == TEAM_RED) team2Alive = true;
+					}
+				}
+
+				if (team1Alive == true && team2Alive == false)
+				{
+					SetWinningTeam(TEAM_BLUE);
+					FinishGameplay();
+					Log.Info("Blue Team won the Battle Royale match!");
+				}
+				else if (team2Alive == true && team1Alive == false)
+				{
+					SetWinningTeam(TEAM_RED);
+					FinishGameplay();
+					Log.Info("Red Team won the Battle Royale match!");
+				}
+				else if (team1Alive == false && team2Alive == false)
+				{
+					FinishGameplay();
+				}
+
+				return;
+			}
+
 			var alivePlayers    = 0;
 			var lastAlivePlayer = PlayerRef.None;
 
@@ -192,10 +281,30 @@ namespace TPSBR
 
 		protected override void TrySpawnAgent(Player player)
 		{
+			if (Phase == EMatchPhase.Warmup)
+			{
+				base.TrySpawnAgent(player);
+				return;
+			}
+
 			var statistics = player.Statistics;
 
 			if (AirplaneActive == true)
 			{
+				if (player.IsBot == true)
+				{
+					float delay = UnityEngine.Random.Range(1.5f, Mathf.Max(2.5f, Mathf.Min(10f, _playerDropTime * 0.4f)));
+					_pendingBotDrops.Add(new BotDropEntry
+					{
+						BotPlayer = player,
+						DropTimer = TickTimer.CreateFromSeconds(Runner, delay),
+					});
+
+					statistics.IsAlive = true;
+					player.UpdateStatistics(statistics);
+					return;
+				}
+
 				var playerRef = player.Object.InputAuthority;
 
 				if (_airplaneAgents.ContainsKey(playerRef) == true)
@@ -226,15 +335,37 @@ namespace TPSBR
 
 		// PRIVATE METHODS
 
+		private void DropBotFromAirplane(Player botPlayer)
+		{
+			if (botPlayer == null)
+				return;
+
+			Vector3 zoneCenter = _shrinkingArea != null ? _shrinkingArea.Center : Vector3.zero;
+			Vector3 dropPos = _airplane != null ? _airplane.AgentPosition.position : (zoneCenter + new Vector3(UnityEngine.Random.Range(-25f, 25f), _airplaneHeight * 0.5f, UnityEngine.Random.Range(-25f, 25f)));
+			Vector3 dir = (zoneCenter - dropPos).OnlyXZ();
+			if (dir.sqrMagnitude < 0.1f) dir = Vector3.forward;
+			dir = (dir.normalized + Vector3.down * 0.6f).normalized;
+
+			var agent = SpawnAgent(botPlayer, dropPos, Quaternion.LookRotation(dir.OnlyXZ()));
+			if (agent != null)
+			{
+				agent.Jetpack.Activate();
+				agent.Character.CharacterController.AddExternalImpulse(dir * _airplaneJumpImpulse);
+			}
+
+			RPC_PlayerJumped(PlayerRef.None);
+		}
+
 		private void PrepareAirplane()
 		{
-			var randomOnCircle = MathUtility.RandomOnUnitCircle() * (_shrinkingArea.Radius + _airplanePrefab.OutZoneDistance + 30f);
-			var position = _shrinkingArea.Center + new Vector3(randomOnCircle.x, _airplaneHeight, randomOnCircle.y);
+			Vector3 center = _shrinkingArea != null ? _shrinkingArea.Center : Vector3.zero;
+			float radius = _shrinkingArea != null ? _shrinkingArea.Radius : 80f;
 
-			var lookDirection = Vector3.Cross((_shrinkingArea.Center - position).OnlyXZ(), Vector3.up);
+			var randomOnCircle = MathUtility.RandomOnUnitCircle() * (radius + _airplanePrefab.OutZoneDistance + 30f);
+			var position = center + new Vector3(randomOnCircle.x, _airplaneHeight, randomOnCircle.y);
+
+			var lookDirection = Vector3.Cross((center - position).OnlyXZ(), Vector3.up);
 			lookDirection = Random.value > 0.5f ? -lookDirection : lookDirection;
-
-			//var rotation = Quaternion.LookRotation((_shrinkingArea.Center - position).OnlyXZ(), Vector3.up);
 
 			_airplane = Runner.Spawn(_airplanePrefab, position, Quaternion.LookRotation(lookDirection));
 			AirplaneActive = true;
@@ -244,7 +375,10 @@ namespace TPSBR
 		{
 			HasStarted = true;
 
-			_airplane.ActivateDropWindow();
+			if (_airplane != null)
+			{
+				_airplane.ActivateDropWindow();
+			}
 			_dropCooldown = TickTimer.CreateFromSeconds(Runner, _playerDropTime);
 		}
 
@@ -261,17 +395,23 @@ namespace TPSBR
 		{
 			AirplaneActive = false;
 
-			if (_airplaneAgents.Count > 0)
+			if (_airplane != null)
 			{
-				// Force remainining agents out in certain intervals
-				_forcedJumpCooldown = TickTimer.CreateFromSeconds(Runner, _forcedJumpDelay);
-			}
-			else
-			{
-				_airplane.DeactivateDropWindow();
+				if (_airplaneAgents.Count > 0 || _pendingBotDrops.Count > 0)
+				{
+					// Force remaining agents out in certain intervals
+					_forcedJumpCooldown = TickTimer.CreateFromSeconds(Runner, _forcedJumpDelay);
+				}
+				else
+				{
+					_airplane.DeactivateDropWindow();
+				}
 			}
 
-			_shrinkingArea.Pause(false);
+			if (_shrinkingArea != null)
+			{
+				_shrinkingArea.Pause(false);
+			}
 		}
 
 		// RPCs

@@ -11,6 +11,7 @@ namespace TPSBR
 		// PUBLIC METHODS
 
 		public bool IsObserved => Context != null && Context.ObservedAgent == this;
+		public bool IsBot      => BotID > 0;
 
 		public AgentInput        AgentInput   => _agentInput;
 		public Interactions      Interactions => _interactions;
@@ -23,10 +24,15 @@ namespace TPSBR
 		public AgentInterestView InterestView => _interestView;
 		public AgentAdvancedMovement AdvancedMovement => _advancedMovement;
 		public WeaponInspectController InspectController => _inspectController;
+		public AgentBotController BotController => _botController;
 		public float JumpPower => _jumpPower;
 
 		[Networked]
 		public NetworkBool LeftSide { get; private set; }
+		[Networked]
+		public byte TeamID { get; set; }
+		[Networked]
+		public byte BotID { get; set; }
 
 		// PRIVATE MEMBERS
 
@@ -61,6 +67,7 @@ namespace TPSBR
 		private AgentInterestView   _interestView;
 		private AgentAdvancedMovement _advancedMovement;
 		private WeaponInspectController _inspectController;
+		private AgentBotController    _botController;
 		private SortedUpdateInvoker _sortedUpdateInvoker;
 		private Quaternion          _cachedLookRotation;
 		private Quaternion          _cachedPitchRotation;
@@ -69,7 +76,7 @@ namespace TPSBR
 
 		public override void Spawned()
 		{
-			name = Object.InputAuthority.ToString();
+			name = IsBot == true ? $"Bot_{BotID}_Team{TeamID}" : Object.InputAuthority.ToString();
 
 			_sortedUpdateInvoker = Runner.GetSingleton<SortedUpdateInvoker>();
 
@@ -81,6 +88,16 @@ namespace TPSBR
 			_agentVFX.OnSpawned(this);
 			if (_advancedMovement != null) { _advancedMovement.OnSpawned(this); }
 			if (_inspectController != null) { _inspectController.OnSpawned(this); }
+
+			if (IsBot == true && HasStateAuthority == true)
+			{
+				_botController = GetComponent<AgentBotController>();
+				if (_botController == null)
+				{
+					_botController = gameObject.AddComponent<AgentBotController>();
+				}
+				_botController.Initialize(this);
+			}
 
 			if (ApplicationSettings.IsStrippedBatch == true)
 			{

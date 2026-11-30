@@ -23,6 +23,9 @@ namespace TPSBR
 		public Vector3        Normal;
 		public Vector3        Direction;
 		public PlayerRef      InstigatorRef;
+		public byte           InstigatorBotID;
+		public byte           InstigatorTeamID;
+		public NetworkObject  InstigatorAgent;
 		public IHitInstigator Instigator;
 		public IHitTarget     Target;
 		public EHitType       HitType;
@@ -98,15 +101,20 @@ namespace TPSBR
 			if (hit.Hitbox.Root.gameObject == instigator.gameObject)
 				return false;
 
-			processedHit.Action        = EHitAction.Damage;
-			processedHit.Amount        = baseDamage;
-			processedHit.Position      = hit.Point;
-			processedHit.Normal        = hit.Normal;
-			processedHit.Direction     = direction;
-			processedHit.Target        = target;
-			processedHit.InstigatorRef = instigator.InputAuthority;
-			processedHit.Instigator    = instigator.GetComponent<IHitInstigator>();
-			processedHit.HitType       = hitType;
+			var instigatorAgent = instigator.GetComponent<Agent>();
+
+			processedHit.Action           = EHitAction.Damage;
+			processedHit.Amount           = baseDamage;
+			processedHit.Position         = hit.Point;
+			processedHit.Normal           = hit.Normal;
+			processedHit.Direction        = direction;
+			processedHit.Target           = target;
+			processedHit.InstigatorRef    = instigator.InputAuthority;
+			processedHit.InstigatorBotID  = instigatorAgent != null ? instigatorAgent.BotID : (byte)0;
+			processedHit.InstigatorTeamID = instigatorAgent != null ? instigatorAgent.TeamID : (byte)0;
+			processedHit.InstigatorAgent  = instigator;
+			processedHit.Instigator       = instigator.GetComponent<IHitInstigator>();
+			processedHit.HitType          = hitType;
 
 			if (hit.Hitbox is BodyPart bodyPart)
 			{
@@ -125,15 +133,21 @@ namespace TPSBR
 			if (target == null)
 				return false;
 
-			processedHit.Action        = EHitAction.Damage;
-			processedHit.Amount        = damage;
-			processedHit.InstigatorRef = instigator.Object.InputAuthority;
-			processedHit.Instigator    = instigator.GetComponent<IHitInstigator>();
-			processedHit.Position      = collider.transform.position;
-			processedHit.Normal        = (instigator.transform.position - collider.transform.position).normalized;
-			processedHit.Direction     = -processedHit.Normal;
-			processedHit.Target        = target;
-			processedHit.HitType       = hitType;
+			NetworkObject ownerObj = instigator is Weapon weapon && weapon.Owner != null ? weapon.Owner : instigator.Object;
+			Agent ownerAgent = ownerObj != null ? ownerObj.GetComponent<Agent>() : null;
+
+			processedHit.Action           = EHitAction.Damage;
+			processedHit.Amount           = damage;
+			processedHit.InstigatorRef    = ownerObj != null ? ownerObj.InputAuthority : PlayerRef.None;
+			processedHit.InstigatorBotID  = ownerAgent != null ? ownerAgent.BotID : (byte)0;
+			processedHit.InstigatorTeamID = ownerAgent != null ? ownerAgent.TeamID : (byte)0;
+			processedHit.InstigatorAgent  = ownerObj;
+			processedHit.Instigator       = ownerObj != null ? ownerObj.GetComponent<IHitInstigator>() : instigator.GetComponent<IHitInstigator>();
+			processedHit.Position         = collider.transform.position;
+			processedHit.Normal           = (instigator.transform.position - collider.transform.position).normalized;
+			processedHit.Direction        = -processedHit.Normal;
+			processedHit.Target           = target;
+			processedHit.HitType          = hitType;
 
 			return ProcessHit(ref processedHit);
 		}

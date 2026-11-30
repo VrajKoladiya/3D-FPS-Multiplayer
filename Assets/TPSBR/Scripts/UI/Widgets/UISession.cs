@@ -32,12 +32,12 @@ namespace TPSBR.UI
 				return;
 
 			int playerCount = sessionInfo.PlayerCount;
-			int maxPlayers  = sessionInfo.MaxPlayers;
+			int maxPlayers  = Mathf.Min(sessionInfo.MaxPlayers, Networking.MAX_ROOM_PLAYERS);
 
 			if (playerCount > 0 && sessionInfo.GetGameMode() == GameMode.Server)
 			{
 				playerCount -= 1;
-				maxPlayers  -= 1;
+				maxPlayers  = Mathf.Max(1, maxPlayers - 1);
 			}
 
 			_name.text = sessionInfo.GetDisplayName();
@@ -52,10 +52,12 @@ namespace TPSBR.UI
 			}
 
 			var gameplayType = sessionInfo.GetGameplayType();
-			_gameplayType.text = gameplayType != EGameplayType.None ? gameplayType.ToString() : _emptyField;
+			int teamSize = sessionInfo.GetTeamSize();
+			string gameplayLabel = gameplayType == EGameplayType.BattleRoyale ? "Battle Royale" : gameplayType.ToString();
+			_gameplayType.text = gameplayType != EGameplayType.None ? $"{teamSize}v{teamSize} • {gameplayLabel}" : _emptyField;
 
 			// We do not have lobby state for now
-			_state.text = sessionInfo.IsOpen == true ? "In Game" : "Finished";
+			_state.text = sessionInfo.IsOpen == true ? "In Room" : "In Match";
 		}
 	}
 }

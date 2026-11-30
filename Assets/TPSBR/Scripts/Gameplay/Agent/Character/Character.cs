@@ -402,11 +402,13 @@ namespace TPSBR
 				Quaternion lookRot = _thirdPersonView.CameraHandle != null ? _thirdPersonView.CameraHandle.rotation : transform.rotation;
 				Quaternion yawRot  = Quaternion.Euler(0.0f, transform.eulerAngles.y, 0.0f);
 
-				// Directly get authoritative pitch from KCC RenderData, falling back to localEulerAngles / world lookRot
+				// Directly get authoritative pitch from KCC FixedData/RenderData, falling back to localEulerAngles / world lookRot
 				float pitch = 0f;
 				if (_characterController != null)
 				{
-					pitch = _characterController.RenderData.LookPitch;
+					pitch = (_agent != null && _agent.Runner != null && _agent.Runner.Stage != default)
+						? _characterController.FixedData.LookPitch
+						: _characterController.RenderData.LookPitch;
 				}
 				else if (_thirdPersonView.CameraHandle != null)
 				{

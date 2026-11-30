@@ -51,6 +51,47 @@ namespace TPSBR
 
 		protected override void CheckWinCondition()
 		{
+			if (Phase != EMatchPhase.Playing)
+				return;
+
+			if (IsTeamMode == true)
+			{
+				bool team1Alive = false;
+				bool team2Alive = false;
+
+				foreach (var player in Context.NetworkGame.ActivePlayers)
+				{
+					if (player == null)
+						continue;
+
+					var statistics = player.Statistics;
+					if (statistics.ExtraLives > 0 || statistics.IsAlive == true || statistics.RespawnTimer.IsRunning == true)
+					{
+						if (player.TeamID == TEAM_BLUE) team1Alive = true;
+						else if (player.TeamID == TEAM_RED) team2Alive = true;
+					}
+				}
+
+				if (team1Alive == true && team2Alive == false)
+				{
+					SetWinningTeam(TEAM_BLUE);
+					FinishGameplay();
+					Log.Info("Blue Team won the Elimination match!");
+				}
+				else if (team2Alive == true && team1Alive == false)
+				{
+					SetWinningTeam(TEAM_RED);
+					FinishGameplay();
+					Log.Info("Red Team won the Elimination match!");
+				}
+				else if (team1Alive == false && team2Alive == false)
+				{
+					FinishGameplay();
+				}
+
+				return;
+			}
+
 			var alivePlayers    = 0;
 			var lastAlivePlayer = PlayerRef.None;
 

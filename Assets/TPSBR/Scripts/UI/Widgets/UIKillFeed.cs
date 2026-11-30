@@ -17,6 +17,8 @@ namespace TPSBR.UI
 		public EHitType  DamageType;
 		public bool      KillerIsLocal;
 		public bool      VictimIsLocal;
+		public bool      KillerIsAlly;
+		public bool      VictimIsAlly;
 	}
 
 	public struct JoinedLeftFeedData : IFeedData

@@ -25,6 +25,8 @@ namespace TPSBR
 		public string        ScenePath;
 		public EGameplayType GameplayType;
 		public int           MaxPlayers;
+		public int           TeamSize;
+		public bool          IsPractice;
 		public int           ExtraPeers;
 		public string        CustomLobby;
 		public string        IPAddress;
@@ -38,10 +40,13 @@ namespace TPSBR
 	{
 		// CONSTANTS
 
+		public const int    MAX_ROOM_PLAYERS = 8;
 		public const string DISPLAY_NAME_KEY = "name";
-		public const string MAP_KEY  = "map";
-		public const string TYPE_KEY = "type";
-		public const string MODE_KEY = "mode";
+		public const string MAP_KEY          = "map";
+		public const string TYPE_KEY         = "type";
+		public const string MODE_KEY         = "mode";
+		public const string TEAM_SIZE_KEY    = "team";
+		public const string PRACTICE_KEY     = "prac";
 		public const string STATUS_SERVER_CLOSED = "Server Closed";
 
 		// PUBLIC MEMBERS
@@ -68,6 +73,32 @@ namespace TPSBR
 
 		public void StartGame(SessionRequest request)
 		{
+			if (request.GameMode != GameMode.Client)
+			{
+				if (request.IsPractice == true)
+				{
+					request.MaxPlayers = 1;
+					request.TeamSize = 0;
+				}
+				else
+				{
+					if (request.TeamSize > 0)
+					{
+						request.TeamSize = Mathf.Clamp(request.TeamSize, 1, 4);
+						request.MaxPlayers = request.TeamSize * 2;
+					}
+					else
+					{
+						request.MaxPlayers = Mathf.Clamp(request.MaxPlayers > 0 ? request.MaxPlayers : MAX_ROOM_PLAYERS, 1, MAX_ROOM_PLAYERS);
+						if (request.MaxPlayers >= 2)
+						{
+							request.TeamSize = Mathf.Clamp(request.MaxPlayers / 2, 1, 4);
+							request.MaxPlayers = request.TeamSize * 2;
+						}
+					}
+				}
+			}
+
 			var session = new Session();
 
 			if (request.ExtraPeers > 0 && NetworkProjectConfig.Global.PeerMode == NetworkProjectConfig.PeerModes.Single)
@@ -898,6 +929,8 @@ namespace TPSBR
 			dictionary[MAP_KEY]          = Global.Settings.Map.GetMapIndexFromScenePath(request.ScenePath);
 			dictionary[TYPE_KEY]         = (int)request.GameplayType;
 			dictionary[MODE_KEY]         = (int)request.GameMode;
+			dictionary[TEAM_SIZE_KEY]    = request.TeamSize;
+			dictionary[PRACTICE_KEY]     = request.IsPractice ? 1 : 0;
 
 			return dictionary;
 		}

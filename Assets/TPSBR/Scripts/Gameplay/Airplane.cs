@@ -145,8 +145,10 @@ namespace TPSBR
 		private Vector3 FindNewTargetInZone()
 		{
 			var area = Context.GameplayMode.ShrinkingArea;
+			Vector3 center = area != null ? area.Center : Vector3.zero;
+			float radius = area != null ? area.Radius : 80f;
 
-			var dirToPlane = (transform.position - area.Center).OnlyXZ().normalized;
+			var dirToPlane = (transform.position - center).OnlyXZ().normalized;
 			var nextDirection = -dirToPlane + _velocity.OnlyXZ().normalized * 0.3f;
 
 			if (nextDirection == Vector3.zero)
@@ -155,7 +157,7 @@ namespace TPSBR
 				nextDirection.x += 5;
 			}
 
-			var areaPoint = area.Center + nextDirection.normalized * (area.Radius - _inZoneDistance);
+			var areaPoint = center + nextDirection.normalized * Mathf.Max(10f, radius - _inZoneDistance);
 			areaPoint.y = transform.position.y;
 
 			return areaPoint;
@@ -164,9 +166,12 @@ namespace TPSBR
 		private Vector3 FindNewTargetOutsideZone()
 		{
 			var area = Context.GameplayMode.ShrinkingArea;
-			var dirOutOfArea = (transform.position + transform.forward * 60f - area.Center).OnlyXZ().normalized;
+			Vector3 center = area != null ? area.Center : Vector3.zero;
+			float radius = area != null ? area.Radius : 80f;
 
-			var areaPoint = area.Center + dirOutOfArea * (area.Radius + _outZoneDistance);
+			var dirOutOfArea = (transform.position + transform.forward * 60f - center).OnlyXZ().normalized;
+
+			var areaPoint = center + dirOutOfArea * (radius + _outZoneDistance);
 			areaPoint.y = transform.position.y;
 
 			return areaPoint;
@@ -175,9 +180,12 @@ namespace TPSBR
 		private Vector3 FindFlyAwayTarget()
 		{
 			var area = Context.GameplayMode.ShrinkingArea;
-			var dirOutOfArea = (transform.position + transform.forward * 60f - area.Center).OnlyXZ().normalized;
+			Vector3 center = area != null ? area.Center : Vector3.zero;
+			float radius = area != null ? area.Radius : 80f;
 
-			var areaPoint = area.Center + dirOutOfArea * (area.Radius + 300f);
+			var dirOutOfArea = (transform.position + transform.forward * 60f - center).OnlyXZ().normalized;
+
+			var areaPoint = center + dirOutOfArea * (radius + 300f);
 			areaPoint.y = transform.position.y + 50f;
 
 			return areaPoint;

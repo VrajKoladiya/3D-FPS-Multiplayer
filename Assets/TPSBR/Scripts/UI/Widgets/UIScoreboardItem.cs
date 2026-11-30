@@ -25,13 +25,27 @@ namespace TPSBR.UI
 		[SerializeField]
 		private CanvasGroup      _localPlayerBackground;
 
-		public void SetData(PlayerStatistics statistics, string nickname, bool showLives, bool isLocal)
+		public void SetData(PlayerStatistics statistics, string nickname, bool showLives, bool isLocal, byte teamId = 0)
 		{
-			_position.text = $"#{statistics.Position}";
-			_nickname.text = nickname;
-			_kills.text    = statistics.Kills.ToString("N0");
-			_deaths.text   = statistics.Deaths.ToString("N0");
-			_score.text    = statistics.Score.ToString("N0");
+			_position.text     = $"#{statistics.Position}";
+			_nickname.richText = true;
+
+			if (teamId == GameplayMode.TEAM_BLUE)
+			{
+				_nickname.text = $"<color=#4DA6FF>[BLUE]</color> {nickname}";
+			}
+			else if (teamId == GameplayMode.TEAM_RED)
+			{
+				_nickname.text = $"<color=#FF5555>[RED]</color> {nickname}";
+			}
+			else
+			{
+				_nickname.text = nickname;
+			}
+
+			_kills.text  = statistics.Kills.ToString("N0");
+			_deaths.text = statistics.Deaths.ToString("N0");
+			_score.text  = statistics.Score.ToString("N0");
 
 			if (showLives == true)
 			{

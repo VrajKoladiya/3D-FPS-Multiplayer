@@ -40,5 +40,33 @@ namespace TPSBR
 
 			return (GameMode)(int)mode;
 		}
+
+		public static int GetTeamSize(this SessionInfo info)
+		{
+			if (info == null)
+				return 1;
+
+			if (info.Properties != null && info.Properties.TryGetValue(Networking.TEAM_SIZE_KEY, out SessionProperty teamSize) == true)
+				return UnityEngine.Mathf.Clamp((int)teamSize, 1, 4);
+
+			int maxPlayers = info.MaxPlayers;
+			if (info.GetGameMode() == GameMode.Server && maxPlayers > 1)
+			{
+				maxPlayers -= 1;
+			}
+
+			return UnityEngine.Mathf.Clamp(UnityEngine.Mathf.Max(1, maxPlayers / 2), 1, 4);
+		}
+
+		public static bool IsPracticeSession(this SessionInfo info)
+		{
+			if (info == null || info.Properties == null)
+				return false;
+
+			if (info.Properties.TryGetValue(Networking.PRACTICE_KEY, out SessionProperty practice) == true)
+				return (int)practice != 0;
+
+			return false;
+		}
 	}
 }

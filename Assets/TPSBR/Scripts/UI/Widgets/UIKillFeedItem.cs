@@ -42,12 +42,14 @@ namespace TPSBR.UI
 		{
 			if (data is KillFeedData killData)
 			{
+				UnityEngine.Color allyColor = new UnityEngine.Color(0.30f, 0.78f, 1.0f, 1.0f);
+
 				_victim.text = killData.Victim;
-				_victim.color = killData.VictimIsLocal == true ? _localPlayerColor : _enemyColor;
+				_victim.color = killData.VictimIsLocal == true ? _localPlayerColor : (killData.VictimIsAlly == true ? allyColor : _enemyColor);
 
 				_killer.SetActive(killData.Killer.HasValue());
 				_killer.text = killData.Killer;
-				_killer.color = killData.KillerIsLocal == true ? _localPlayerColor : _enemyColor;
+				_killer.color = killData.KillerIsLocal == true ? _localPlayerColor : (killData.KillerIsAlly == true ? allyColor : _enemyColor);
 
 				_headshot.SetActive(killData.IsHeadshot);
 

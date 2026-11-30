@@ -18,8 +18,8 @@ MonoBehaviour:
     _displayName: Modern Warzone (Verdansk FPS)
     _description: High-octane Modern Warzone urban battlefield. Features a wide 4-lane avenue choke point, crashed transit bus, military checkpoints, shipping container labyrinth, and ruined skyscrapers.
     _image: {fileID: 21300000, guid: 9654187ce0e77ad4fbd5cdbfbf55a8a0, type: 3}
-    _recommendedPlayers: 16
-    _maxPlayers: 32
+    _recommendedPlayers: 8
+    _maxPlayers: 8
     _showInMapSelection: 1
   - _id: Map.AbandonedFactory
     _scenePath: ScansFactory/AbandonedFactory_URP/Demo/Factory_01_Day_URP
@@ -28,8 +28,8 @@ MonoBehaviour:
       multiplayer FPS arena. Features warehouse corridors, train tracks, loading
       ramps, and pipe networks.
     _image: {fileID: 21300000, guid: 9654187ce0e77ad4fbd5cdbfbf55a8a0, type: 3}
-    _recommendedPlayers: 16
-    _maxPlayers: 32
+    _recommendedPlayers: 8
+    _maxPlayers: 8
     _showInMapSelection: 1
   - _id: Map.VikingVillage
     _scenePath: Viking Village/Scenes/The_Viking_Village
@@ -37,8 +37,8 @@ MonoBehaviour:
     _description: Scenic coastal Viking settlement converted into a fast-paced multiplayer
       FPS combat arena. Features winding paths, timber longhouses, and fishing docks.
     _image: {fileID: 21300000, guid: 0b6b50553bdbe9e43a2f32aaa5da3754, type: 3}
-    _recommendedPlayers: 16
-    _maxPlayers: 32
+    _recommendedPlayers: 8
+    _maxPlayers: 8
     _showInMapSelection: 1
   - _id: Map.FiringRange
     _scenePath: TPSBR/Scenes/Game
@@ -47,5 +47,5 @@ MonoBehaviour:
       shotgun pellet spread, damage numbers, and advanced movement mechanics.
     _image: {fileID: 21300000, guid: f3a98a44addd7bd4c920c80dcfd4eed3, type: 3}
     _recommendedPlayers: 1
-    _maxPlayers: 16
+    _maxPlayers: 8
     _showInMapSelection: 1

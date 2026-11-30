@@ -111,11 +111,27 @@ namespace TPSBR
 			}
 		}
 
-		public Player GetPlayer(PlayerRef playerRef)
+		public Player GetPlayer(PlayerRef playerRef, byte botId = 0)
 		{
-			if (playerRef.IsRealPlayer == false)
-				return default;
 			if (Object == null)
+				return default;
+
+			if (botId > 0)
+			{
+				_spawnedPlayers.Clear();
+				Runner.GetAllBehaviours<Player>(_spawnedPlayers);
+
+				for (int i = 0, count = _spawnedPlayers.Count; i < count; ++i)
+				{
+					Player player = _spawnedPlayers[i];
+					if (player.BotID == botId)
+						return player;
+				}
+
+				return default;
+			}
+
+			if (playerRef.IsRealPlayer == false)
 				return default;
 
 			_spawnedPlayers.Clear();
@@ -124,11 +140,47 @@ namespace TPSBR
 			for (int i = 0, count = _spawnedPlayers.Count; i < count; ++i)
 			{
 				Player player = _spawnedPlayers[i];
-				if (player.Object.InputAuthority == playerRef)
+				if (player.IsBot == false && player.Object.InputAuthority == playerRef)
 					return player;
 			}
 
 			return default;
+		}
+
+		public Player GetPlayer(PlayerStatistics statistics)
+		{
+			return GetPlayer(statistics.PlayerRef, statistics.BotID);
+		}
+
+		public Player GetPlayerByAgent(Agent agent)
+		{
+			if (agent == null)
+				return default;
+
+			return GetPlayer(agent.Object != null ? agent.Object.InputAuthority : PlayerRef.None, agent.BotID);
+		}
+
+		public Player SpawnBot(byte botId, string botNickname, NetworkPrefabRef agentPrefab, byte teamId)
+		{
+			if (HasStateAuthority == false)
+				return null;
+
+			var existing = GetPlayer(PlayerRef.None, botId);
+			if (existing != null)
+				return existing;
+
+			var botPlayer = Runner.Spawn(_playerPrefab, inputAuthority: PlayerRef.None, onBeforeSpawned: (runner, obj) =>
+			{
+				var playerBehaviour = obj.GetComponent<Player>();
+				playerBehaviour.Context = Context;
+				playerBehaviour.InitializeBot(botId, botNickname, agentPrefab, teamId);
+			});
+
+#if UNITY_EDITOR
+			botPlayer.gameObject.name = $"Bot {botNickname} (Team {teamId})";
+#endif
+
+			return botPlayer;
 		}
 
 		// NetworkBehaviour INTERFACE
@@ -166,7 +218,7 @@ namespace TPSBR
 						OnPlayerLeft(player);
 					}
 				}
-				else
+				else if (player.IsBot == false)
 				{
 					_allPlayers.RemoveAt(i);
 				}
@@ -385,7 +437,10 @@ namespace TPSBR
 
 			var player = Runner.Spawn(_playerPrefab, inputAuthority: playerRef);
 
-			Runner.SetPlayerAlwaysInterested(playerRef, player.Object, true);
+			if (playerRef.IsRealPlayer == true)
+			{
+				Runner.SetPlayerAlwaysInterested(playerRef, player.Object, true);
+			}
 
 			_pendingPlayers[playerRef] = player;
 
