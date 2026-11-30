@@ -14,14 +14,14 @@ namespace TPSBR
 	{
 		// PRIVATE CONSTANTS
 
-		private const float SCAN_INTERVAL        = 0.15f;
-		private const float STUCK_CHECK_INTERVAL = 0.7f;
+		private const float SCAN_INTERVAL        = 0.25f;
+		private const float STUCK_CHECK_INTERVAL = 0.8f;
 		private const float STUCK_MIN_DISTANCE   = 0.55f;
-		private const float ENGAGE_MAX_RANGE     = 70f;
-		private const float IDEAL_COMBAT_DIST    = 18f;
-		private const float TOO_CLOSE_DIST       = 6.5f;
-		private const float MAX_TURN_SPEED_FIGHT = 320f;
-		private const float MAX_TURN_SPEED_ROAM  = 180f;
+		private const float ENGAGE_MAX_RANGE     = 42f;
+		private const float IDEAL_COMBAT_DIST    = 16f;
+		private const float TOO_CLOSE_DIST       = 7.0f;
+		private const float MAX_TURN_SPEED_FIGHT = 140f;
+		private const float MAX_TURN_SPEED_ROAM  = 100f;
 
 		// PRIVATE MEMBERS
 
@@ -37,6 +37,8 @@ namespace TPSBR
 		private float _strafeTimer;
 		private float _strafeSign = 1f;
 		private float _burstTimer;
+		private float _burstPauseDuration;
+		private float _reactionTimer;
 		private float _attackPulseTimer;
 		private bool _attackToggle;
 		private float _jumpCooldown;
@@ -61,8 +63,10 @@ namespace TPSBR
 			_strafeSign = UnityEngine.Random.value > 0.5f ? 1f : -1f;
 			_stuckSteerSign = UnityEngine.Random.value > 0.5f ? 1f : -1f;
 			_lastStuckCheckPos = transform.position;
-			_scanTimer = UnityEngine.Random.Range(0.02f, SCAN_INTERVAL);
-			_burstTimer = UnityEngine.Random.Range(0.3f, 0.9f);
+			_scanTimer = UnityEngine.Random.Range(0.05f, SCAN_INTERVAL);
+			_burstTimer = UnityEngine.Random.Range(0.2f, 0.5f);
+			_burstPauseDuration = UnityEngine.Random.Range(0.7f, 1.1f);
+			_reactionTimer = 0.6f;
 			_hasPatrolPoint = false;
 			_targetEnemy = null;
 		}
@@ -113,6 +117,7 @@ namespace TPSBR
 
 		private void TickTimers(float dt)
 		{
+			_reactionTimer -= dt;
 			_scanTimer -= dt;
 			_stuckTimer -= dt;
 			_strafeTimer -= dt;
@@ -125,14 +130,14 @@ namespace TPSBR
 
 			if (_strafeTimer <= 0f)
 			{
-				_strafeTimer = UnityEngine.Random.Range(1.1f, 2.3f);
+				_strafeTimer = UnityEngine.Random.Range(1.5f, 2.8f);
 				_strafeSign = -_strafeSign;
 			}
 
 			if (_aimJitterTimer <= 0f)
 			{
-				_aimJitterTimer = UnityEngine.Random.Range(0.25f, 0.55f);
-				_aimJitterOffset = new Vector2(UnityEngine.Random.Range(-0.22f, 0.22f), UnityEngine.Random.Range(-0.18f, 0.28f));
+				_aimJitterTimer = UnityEngine.Random.Range(0.20f, 0.45f);
+				_aimJitterOffset = new Vector2(UnityEngine.Random.Range(-0.65f, 0.65f), UnityEngine.Random.Range(-0.45f, 0.45f));
 			}
 		}
 
@@ -217,7 +222,8 @@ namespace TPSBR
 			}
 
 			Vector3 enemyPos = _targetEnemy.ActiveAgent.transform.position;
-			Vector3 enemyChest = enemyPos + Vector3.up * (1.28f + _aimJitterOffset.y) + _targetEnemy.ActiveAgent.transform.right * _aimJitterOffset.x;
+			float distFactor = Mathf.Clamp(enemyDistance / 20f, 0.7f, 1.6f);
+			Vector3 enemyChest = enemyPos + Vector3.up * (1.20f + _aimJitterOffset.y * distFactor) + _targetEnemy.ActiveAgent.transform.right * (_aimJitterOffset.x * distFactor);
 
 			Vector3 delta = enemyChest - eyePos;
 			enemyDistance = delta.magnitude;
@@ -262,9 +268,24 @@ namespace TPSBR
 
 				Vector3 enemyPos = candidate.ActiveAgent.transform.position;
 				Vector3 enemyChest = enemyPos + Vector3.up * 1.3f;
-				float distSqr = (enemyPos - transform.position).sqrMagnitude;
+				Vector3 toEnemy = (enemyPos - transform.position).OnlyXZ();
+				float distSqr = toEnemy.sqrMagnitude;
 
-				if (distSqr <= ENGAGE_MAX_RANGE * ENGAGE_MAX_RANGE && HasLineOfSight(eyePos, enemyChest) == true)
+				if (distSqr > ENGAGE_MAX_RANGE * ENGAGE_MAX_RANGE)
+					continue;
+
+				// Forward vision cone: beyond close range (7m), bot only spots enemies in front (~140 deg cone)
+				if (distSqr > 49f)
+				{
+					Vector3 forwardXZ = transform.forward.OnlyXZ().normalized;
+					if (Vector3.Dot(forwardXZ, toEnemy.normalized) < -0.15f)
+					{
+						// Behind the bot! Player is flanking or sneaking up
+						continue;
+					}
+				}
+
+				if (HasLineOfSight(eyePos, enemyChest) == true)
 				{
 					if (distSqr < bestVisibleDistSqr)
 					{
@@ -279,9 +300,15 @@ namespace TPSBR
 				}
 			}
 
+			Player prevEnemy = _targetEnemy;
 			_targetEnemy = bestVisible != null ? bestVisible : bestHidden;
 			if (_targetEnemy != null && _targetEnemy.ActiveAgent != null)
 			{
+				if (_targetEnemy != prevEnemy)
+				{
+					// Human-like reaction delay before bot pulls trigger on a new target
+					_reactionTimer = UnityEngine.Random.Range(0.45f, 0.75f);
+				}
 				_lastKnownEnemyPos = _targetEnemy.ActiveAgent.transform.position;
 				_lastKnownEnemyTime = UnityEngine.Time.time;
 			}
@@ -539,34 +566,32 @@ namespace TPSBR
 
 				if (isMelee == true)
 				{
-					if (enemyDistance <= 3.0f && angularError < 35f && _attackPulseTimer <= 0f)
+					if (enemyDistance <= 3.0f && angularError < 35f && _reactionTimer <= 0f && _attackPulseTimer <= 0f)
 					{
 						_attackToggle = !_attackToggle;
-						_attackPulseTimer = 0.25f;
+						_attackPulseTimer = 0.35f;
 					}
-					input.Attack = enemyDistance <= 3.0f && _attackToggle;
+					input.Attack = enemyDistance <= 3.0f && _reactionTimer <= 0f && _attackToggle;
 					return;
 				}
 
-				if (enemyDistance > 16f && enemyDistance < ENGAGE_MAX_RANGE && _agent.Character.CharacterController.FixedData.IsGrounded == true)
+				// Only shoot if roughly aimed and human-like reaction delay has passed
+				if (angularError < 16f && _reactionTimer <= 0f)
 				{
-					input.Aim = true;
-				}
-
-				if (angularError < 14f)
-				{
-					if (_burstTimer <= -0.25f)
+					// If previous burst and pause have finished, start a new burst with generous pause
+					if (_burstTimer <= -_burstPauseDuration)
 					{
-						_burstTimer = UnityEngine.Random.Range(0.45f, 0.85f);
+						_burstTimer = UnityEngine.Random.Range(0.30f, 0.50f); // Short burst
+						_burstPauseDuration = UnityEngine.Random.Range(0.70f, 1.20f); // Breathing room pause for player
 					}
 
 					if (_burstTimer > 0f)
 					{
-						// Alternate attack pulse so both automatic rifles and semi-auto pistols/shotguns fire reliably
+						// Fire pulse with slight cadence
 						if (_attackPulseTimer <= 0f)
 						{
 							_attackToggle = !_attackToggle;
-							_attackPulseTimer = 0.14f;
+							_attackPulseTimer = 0.16f;
 						}
 
 						input.Attack = _attackToggle;

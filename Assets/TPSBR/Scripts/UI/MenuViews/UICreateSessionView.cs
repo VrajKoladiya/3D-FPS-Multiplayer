@@ -47,23 +47,6 @@ namespace TPSBR.UI
 
 			EnsureMatchFormatDropdown();
 
-			if (_maxPlayers != null)
-			{
-				_maxPlayers.characterLimit = 1;
-				_maxPlayers.onValueChanged.AddListener(OnMaxPlayersValueChanged);
-				_maxPlayers.onEndEdit.AddListener(OnMaxPlayersEndEdit);
-
-				foreach (var label in _maxPlayers.GetComponentsInChildren<TextMeshProUGUI>(true))
-				{
-					if (label != _maxPlayers.textComponent && label.gameObject != _maxPlayers.placeholder?.gameObject &&
-						label.text.Contains("Max Players"))
-					{
-						label.text = "Max Players (Max 8)";
-						break;
-					}
-				}
-			}
-
 			if (_matchFormat != null)
 			{
 				_matchFormat.onValueChanged.AddListener(OnMatchFormatChanged);
@@ -78,12 +61,6 @@ namespace TPSBR.UI
 			_maps.SelectionChanged -= OnMapSelectionChanged;
 
 			_createButton.onClick.RemoveListener(OnCreateButton);
-
-			if (_maxPlayers != null)
-			{
-				_maxPlayers.onValueChanged.RemoveListener(OnMaxPlayersValueChanged);
-				_maxPlayers.onEndEdit.RemoveListener(OnMaxPlayersEndEdit);
-			}
 
 			if (_matchFormat != null)
 			{
@@ -160,13 +137,11 @@ namespace TPSBR.UI
 				return false;
 
 			var mapSetup = _mapSetups[_maps.Selection];
-
 			if (mapSetup == null)
 				return false;
 
-			if (System.Int32.TryParse(_maxPlayers.text, out int maxPlayers) == false)
-				return false;
-
+			int teamSize = GetSelectedTeamSize();
+			int maxPlayers = teamSize * 2;
 			int allowedMax = Mathf.Min(mapSetup.MaxPlayers, Networking.MAX_ROOM_PLAYERS);
 			if (maxPlayers < 2 || maxPlayers > allowedMax)
 				return false;
@@ -222,6 +197,7 @@ namespace TPSBR.UI
 				_matchFormat.ClearOptions();
 				_matchFormat.AddOptions(formatOptions);
 				_matchFormat.SetValueWithoutNotify(0); // Default 1v1
+				_matchFormat.RefreshShownValue();
 
 				ListPool.Return(formatOptions);
 			}
@@ -243,9 +219,13 @@ namespace TPSBR.UI
 				if (_matchFormat != null)
 				{
 					_matchFormat.SetValueWithoutNotify(teamSize - 1);
+					_matchFormat.RefreshShownValue();
 				}
 
-				_maxPlayers.SetTextWithoutNotify((teamSize * 2).ToString());
+				if (_maxPlayers != null)
+				{
+					_maxPlayers.SetTextWithoutNotify((teamSize * 2).ToString());
+				}
 			}
 			else
 			{
@@ -258,43 +238,77 @@ namespace TPSBR.UI
 			if (_matchFormat != null || _gameplay == null)
 				return;
 
-			GameObject clone = Instantiate(_gameplay.gameObject, _gameplay.transform.parent);
+			Transform parent = _gameplay.transform.parent;
+			GameObject clone = Instantiate(_gameplay.gameObject, parent);
 			clone.name = "MatchFormat";
 
-			if (clone.TryGetComponent(out RectTransform formatRt) && _gameplay.TryGetComponent(out RectTransform gameplayRt))
+			RectTransform maxPlayersRt = _maxPlayers != null ? _maxPlayers.GetComponent<RectTransform>() : null;
+			RectTransform gameplayRt   = _gameplay.GetComponent<RectTransform>();
+			RectTransform formatRt     = clone.GetComponent<RectTransform>();
+
+			if (formatRt != null)
 			{
-				formatRt.anchorMin = gameplayRt.anchorMin;
-				formatRt.anchorMax = gameplayRt.anchorMax;
-				formatRt.pivot     = gameplayRt.pivot;
-				formatRt.sizeDelta = gameplayRt.sizeDelta;
-				formatRt.anchoredPosition = gameplayRt.anchoredPosition + new Vector2(0f, -80f);
-			}
-
-			clone.transform.SetSiblingIndex(_gameplay.transform.GetSiblingIndex() + 1);
-
-			_matchFormat = clone.GetComponent<TMP_Dropdown>();
-
-			foreach (var tmp in clone.GetComponentsInChildren<TextMeshProUGUI>(true))
-			{
-				if (_matchFormat != null && tmp == _matchFormat.captionText)
-					continue;
-				if (_matchFormat != null && tmp == _matchFormat.itemText)
-					continue;
-
-				if (tmp.text.Contains("Gameplay"))
+				if (maxPlayersRt != null)
 				{
-					tmp.text = "Match Mode";
+					formatRt.anchorMin        = maxPlayersRt.anchorMin;
+					formatRt.anchorMax        = maxPlayersRt.anchorMax;
+					formatRt.pivot            = maxPlayersRt.pivot;
+					formatRt.sizeDelta        = maxPlayersRt.sizeDelta;
+					formatRt.anchoredPosition = maxPlayersRt.anchoredPosition;
+				}
+				else if (gameplayRt != null)
+				{
+					formatRt.anchorMin        = gameplayRt.anchorMin;
+					formatRt.anchorMax        = gameplayRt.anchorMax;
+					formatRt.pivot            = gameplayRt.pivot;
+					formatRt.sizeDelta        = gameplayRt.sizeDelta;
+					formatRt.anchoredPosition = new Vector2(gameplayRt.anchoredPosition.x, -80f);
 				}
 			}
 
-			if (_dedicatedServer != null && _dedicatedServer.TryGetComponent(out RectTransform dsRt))
+			if (_maxPlayers != null)
 			{
-				dsRt.anchoredPosition += new Vector2(0f, -80f);
+				clone.transform.SetSiblingIndex(_maxPlayers.transform.GetSiblingIndex());
+				_maxPlayers.gameObject.SetActive(false);
+			}
+			else
+			{
+				clone.transform.SetSiblingIndex(_gameplay.transform.GetSiblingIndex());
 			}
 
-			if (_dedicatedServerWarning != null && _dedicatedServerWarning.TryGetComponent(out RectTransform warnRt))
+			_matchFormat = clone.GetComponent<TMP_Dropdown>();
+
+			// Fix labels in the cloned dropdown
+			var allTexts = clone.GetComponentsInChildren<TextMeshProUGUI>(true);
+			foreach (var tmp in allTexts)
 			{
-				warnRt.anchoredPosition += new Vector2(0f, -80f);
+				if (_matchFormat != null && (tmp == _matchFormat.captionText || tmp == _matchFormat.itemText))
+					continue;
+
+				string txt = tmp.text ?? string.Empty;
+				if (txt.IndexOf("select", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
+				    txt.IndexOf("gameplay", System.StringComparison.OrdinalIgnoreCase) >= 0)
+				{
+					if (_matchFormat != null && _matchFormat.template != null && tmp.transform.IsChildOf(_matchFormat.template))
+					{
+						tmp.text = string.Empty;
+						tmp.gameObject.SetActive(false);
+					}
+					else
+					{
+						tmp.text = "Match Mode";
+					}
+				}
+			}
+
+			// Adjust template height for 4 options so it fits cleanly
+			if (_matchFormat != null && _matchFormat.template != null)
+			{
+				var templateRt = _matchFormat.template.GetComponent<RectTransform>();
+				if (templateRt != null)
+				{
+					templateRt.sizeDelta = new Vector2(templateRt.sizeDelta.x, 200f);
+				}
 			}
 		}
 
@@ -309,50 +323,10 @@ namespace TPSBR.UI
 		private void OnMatchFormatChanged(int optionIndex)
 		{
 			int teamSize = Mathf.Clamp(optionIndex + 1, 1, 4);
-			_maxPlayers.SetTextWithoutNotify((teamSize * 2).ToString());
-		}
-
-		private void OnMaxPlayersValueChanged(string rawValue)
-		{
-			if (string.IsNullOrEmpty(rawValue))
-				return;
-
-			if (System.Int32.TryParse(rawValue, out int parsed))
+			if (_maxPlayers != null)
 			{
-				if (parsed > Networking.MAX_ROOM_PLAYERS)
-				{
-					parsed = Networking.MAX_ROOM_PLAYERS;
-					_maxPlayers.SetTextWithoutNotify(parsed.ToString());
-				}
-				else if (parsed < 1)
-				{
-					parsed = 2;
-					_maxPlayers.SetTextWithoutNotify(parsed.ToString());
-				}
-
-				int teamSize = Mathf.Clamp((parsed + 1) / 2, 1, 4);
-				if (_matchFormat != null)
-				{
-					_matchFormat.SetValueWithoutNotify(teamSize - 1);
-				}
+				_maxPlayers.SetTextWithoutNotify((teamSize * 2).ToString());
 			}
-		}
-
-		private void OnMaxPlayersEndEdit(string rawValue)
-		{
-			int teamSize = 1;
-			if (System.Int32.TryParse(rawValue, out int parsed))
-			{
-				parsed = Mathf.Clamp(parsed, 2, Networking.MAX_ROOM_PLAYERS);
-				teamSize = Mathf.Clamp((parsed + 1) / 2, 1, 4);
-			}
-
-			if (_matchFormat != null)
-			{
-				_matchFormat.SetValueWithoutNotify(teamSize - 1);
-			}
-
-			_maxPlayers.SetTextWithoutNotify((teamSize * 2).ToString());
 		}
 
 		private void OnUpdateMapContent(int index, UIMap content)
