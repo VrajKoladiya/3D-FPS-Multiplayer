@@ -145,7 +145,7 @@ namespace TPSBR
 			if (State != EState.None)
 				return;
 
-			bool isPractice = Runner.SessionInfo != null && Runner.SessionInfo.IsPracticeSession() == true;
+			bool isPractice = Runner.GameMode == GameMode.Single || (Runner.SessionInfo != null && Runner.SessionInfo.IsPracticeSession() == true);
 
 			if (isPractice == true)
 			{

@@ -66,7 +66,19 @@ MonoBehaviour:
       - rid: 7432738293018525697
       - rid: 7432738293018525698
     m_RuntimeSettings:
-      m_List: []
+      m_List:
+      - rid: 6289760831123226624
+      - rid: 6289760831123226627
+      - rid: 6289760831123226630
+      - rid: 6289760831123226633
+      - rid: 6289760831123226635
+      - rid: 6289760831123226636
+      - rid: 6289760831123226639
+      - rid: 6289760831123226641
+      - rid: 6289760831123226648
+      - rid: 6289760831123226649
+      - rid: 6289760831123226650
+      - rid: 6289760831123226651
   m_AssetVersion: 9
   m_ObsoleteDefaultVolumeProfile: {fileID: 0}
   m_RenderingLayerNames:
@@ -97,8 +109,6 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: -2
-      type: {class: , ns: , asm: }
     - rid: 916623591633846272
       type: {class: RenderingDebuggerRuntimeResources, ns: UnityEngine.Rendering, asm: Unity.RenderPipelines.Core.Runtime}
       data:

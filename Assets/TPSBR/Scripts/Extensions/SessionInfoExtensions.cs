@@ -6,7 +6,10 @@ namespace TPSBR
 	{
 		public static string GetDisplayName(this SessionInfo info)
 		{
-			if (info.Properties.TryGetValue(Networking.DISPLAY_NAME_KEY, out SessionProperty name) == true)
+			if (info == null)
+				return string.Empty;
+
+			if (info.Properties != null && info.Properties.TryGetValue(Networking.DISPLAY_NAME_KEY, out SessionProperty name) == true)
 				return name;
 
 			return info.Name;
@@ -14,11 +17,14 @@ namespace TPSBR
 
 		public static bool HasMap(this SessionInfo info)
 		{
-			return info.Properties.ContainsKey(Networking.MAP_KEY);
+			return info != null && info.Properties != null && info.Properties.ContainsKey(Networking.MAP_KEY);
 		}
 
 		public static MapSetup GetMapSetup(this SessionInfo info)
 		{
+			if (info == null || info.Properties == null)
+				return null;
+
 			if (info.Properties.TryGetValue(Networking.MAP_KEY, out SessionProperty mapIndex) == false)
 				return null;
 
@@ -27,6 +33,9 @@ namespace TPSBR
 
 		public static EGameplayType GetGameplayType(this SessionInfo info)
 		{
+			if (info == null || info.Properties == null)
+				return EGameplayType.None;
+
 			if (info.Properties.TryGetValue(Networking.TYPE_KEY, out SessionProperty type) == false)
 				return EGameplayType.None;
 
@@ -35,6 +44,9 @@ namespace TPSBR
 
 		public static GameMode GetGameMode(this SessionInfo info)
 		{
+			if (info == null || info.Properties == null)
+				return default;
+
 			if (info.Properties.TryGetValue(Networking.MODE_KEY, out SessionProperty mode) == false)
 				return default;
 
