@@ -1,0 +1,36 @@
+newmtl Concrete
+Kd 0.450 0.450 0.450
+newmtl ConcreteTrim
+Kd 0.520 0.520 0.500
+newmtl CorrugatedWall
+Kd 0.480 0.400 0.360
+newmtl RoofMetal
+Kd 0.260 0.280 0.300
+newmtl SteelFrame
+Kd 0.180 0.200 0.220
+newmtl MetalDeck
+Kd 0.220 0.240 0.260
+newmtl WindowFrame
+Kd 0.100 0.120 0.140
+newmtl ContainerBody
+Kd 0.520 0.220 0.180
+newmtl WoodBody
+Kd 0.480 0.380 0.260
+newmtl HazardYellow
+Kd 0.800 0.580 0.100
+newmtl Terrain
+Kd 0.350 0.330 0.280
+newmtl RustedWreck
+Kd 0.380 0.200 0.120
+newmtl TreeBark
+Kd 0.250 0.200 0.160
+newmtl DarkRubber
+Kd 0.100 0.100 0.110
+newmtl FoliageWeed
+Kd 0.280 0.380 0.160
+newmtl FoliageBush
+Kd 0.240 0.340 0.140
+newmtl FoliageVine
+Kd 0.200 0.300 0.120
+newmtl Default
+Kd 0.450 0.450 0.450
