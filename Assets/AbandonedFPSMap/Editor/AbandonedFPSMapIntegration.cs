@@ -241,7 +241,7 @@ namespace AbandonedFPSMap.Editor
             rsu.AmbientEquatorColor    = new Color(0.62f, 0.63f, 0.62f, 1f);
             rsu.AmbientGroundColor     = new Color(0.40f, 0.37f, 0.34f, 1f);
             rsu.AmbientLight           = rsu.AmbientSkyColor;
-            rsu.AmbientIntensity       = 1.38f;
+            rsu.AmbientIntensity       = 1.48f;
             rsu.SubtractiveShadowColor = RenderSettings.subtractiveShadowColor;
             rsu.Process();
             EditorUtility.SetDirty(rsu);
@@ -264,10 +264,13 @@ namespace AbandonedFPSMap.Editor
                 }
             }
 
-            // 2. Ensure upgraded 2048x2048 photogrammetry PBR textures & micro-detail maps import at full crisp resolution
+            // 2. Ensure upgraded 2048x2048 photogrammetry PBR textures, heightmaps & Poly Haven HDRI cubemap import cleanly
             ConfigureUpgradedTextureImporters();
             Texture2D detailAlbedo = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/AbandonedFPSMap/Textures/T_DetailMicro_D.png");
             Texture2D detailNormal = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/AbandonedFPSMap/Textures/T_DetailMicro_N_GL.png");
+            Texture2D asphaltH     = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/AbandonedFPSMap/Textures/T_AbandonedAsphalt_H.png");
+            Texture2D concreteH    = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/AbandonedFPSMap/Textures/T_AbandonedConcrete_H.png");
+            Texture2D brickH       = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/AbandonedFPSMap/Textures/T_OpsWallWainscot_H.png");
 
             // 3. Calibrate all URP Lit materials for photorealistic PBR shading (accurate _Smoothness, _BumpScale, _OcclusionStrength, Detail Maps, and world-space UV scale)
             string matDir = "Assets/AbandonedFPSMap/Materials";
@@ -325,6 +328,7 @@ namespace AbandonedFPSMap.Editor
                     mat.SetColor("_BaseColor", new Color(0.88f, 0.90f, 0.88f, 1f));
                     if (mat.HasProperty("_BumpScale")) mat.SetFloat("_BumpScale", 0.90f);
                     ApplyMicroDetailMaps(mat, detailAlbedo, detailNormal, new Vector2(3.2f, 3.2f), 0.40f, 0.35f);
+                    ApplyParallaxHeightMap(mat, asphaltH, 0.018f);
                 }
                 else if (mat.name == "MI_Concrete" || mat.name == "MI_InteriorFloor")
                 {
@@ -332,6 +336,7 @@ namespace AbandonedFPSMap.Editor
                     mat.SetColor("_BaseColor", mat.name == "MI_InteriorFloor" ? new Color(0.84f, 0.85f, 0.83f, 1f) : new Color(0.86f, 0.87f, 0.85f, 1f));
                     if (mat.HasProperty("_BumpScale")) mat.SetFloat("_BumpScale", 0.85f);
                     ApplyMicroDetailMaps(mat, detailAlbedo, detailNormal, new Vector2(3.0f, 3.0f), 0.38f, 0.35f);
+                    if (mat.name == "MI_Concrete") ApplyParallaxHeightMap(mat, concreteH, 0.016f);
                 }
                 else if (mat.name == "MI_ConcreteTrim")
                 {
@@ -347,6 +352,7 @@ namespace AbandonedFPSMap.Editor
                     mat.SetColor("_BaseColor", new Color(0.88f, 0.89f, 0.86f, 1f));
                     if (mat.HasProperty("_BumpScale")) mat.SetFloat("_BumpScale", 0.95f);
                     ApplyMicroDetailMaps(mat, detailAlbedo, detailNormal, new Vector2(3.5f, 3.5f), 0.40f, 0.35f);
+                    ApplyParallaxHeightMap(mat, concreteH, 0.015f);
                 }
                 else if (mat.name == "MI_OpsWallWainscot")
                 {
@@ -354,6 +360,7 @@ namespace AbandonedFPSMap.Editor
                     mat.SetColor("_BaseColor", new Color(0.95f, 0.94f, 0.92f, 1f));
                     if (mat.HasProperty("_BumpScale")) mat.SetFloat("_BumpScale", 1.0f);
                     ApplyMicroDetailMaps(mat, detailAlbedo, detailNormal, new Vector2(3.5f, 3.5f), 0.35f, 0.35f);
+                    ApplyParallaxHeightMap(mat, brickH, 0.025f);
                 }
                 else if (mat.name == "MI_CorrugatedRust" || mat.name == "MI_RustedWreck")
                 {
@@ -417,33 +424,46 @@ namespace AbandonedFPSMap.Editor
             EnsureSSAOFeature("Assets/TPSBR/Resources/Settings/URP/Renderer_03_High.asset", 1.6f, 0.25f);
             EnsureSSAOFeature("Assets/TPSBR/Resources/Settings/URP/Renderer_04_Ultra.asset", 2.2f, 0.18f);
 
-            // 6. Upgrade Skybox & Directional Sun warmth/contrast
-            Material skyMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/AbandonedFPSMap/Materials/AbandonedOvercastSkybox.mat");
-            if (skyMat != null)
-            {
-                if (skyMat.HasProperty("_SkyZenithColor"))  skyMat.SetColor("_SkyZenithColor", new Color(0.18f, 0.36f, 0.62f, 1f));
-                if (skyMat.HasProperty("_SkyHorizonColor")) skyMat.SetColor("_SkyHorizonColor", new Color(0.62f, 0.68f, 0.75f, 1f));
-                if (skyMat.HasProperty("_Exposure"))        skyMat.SetFloat("_Exposure", 1.25f);
-                if (skyMat.HasProperty("_CloudCoverage"))   skyMat.SetFloat("_CloudCoverage", 0.48f);
-                EditorUtility.SetDirty(skyMat);
-                RenderSettings.skybox = skyMat;
-            }
+            // 6. Upgrade Skybox to real Poly Haven 2K HDRI Cubemap & configure Mixed Directional Sun + Static GI Flags
+            SetupHDRISkybox(scene);
 
             Light sun = FindSunLight(scene);
             if (sun != null)
             {
-                sun.intensity = 3.25f;
+                sun.intensity = 3.15f;
                 sun.color = new Color(1.0f, 0.96f, 0.89f);
                 sun.shadows = LightShadows.Soft;
                 sun.shadowNormalBias = 0.015f;
+                sun.lightmapBakeType = LightmapBakeType.Mixed;
                 EditorUtility.SetDirty(sun);
             }
 
-            Debug.Log($"[AbandonedFPSMap] Disabled {disabledFloors} overlapping CompoundFloor tiles and upgraded materials, PBR detail, ACES post-processing & lighting.");
+            SetupStaticGIAndLightingSettings(scene, fpsMapRoot);
+
+            Debug.Log($"[AbandonedFPSMap] Disabled {disabledFloors} overlapping CompoundFloor tiles and upgraded materials, HDRI skybox, parallax heights, ACES post-processing & GI.");
         }
 
         private static void ConfigureUpgradedTextureImporters()
         {
+            // Configure Poly Haven HDRI as Cubemap
+            string hdrPath = "Assets/AbandonedFPSMap/Textures/PolyHaven_PartlyCloudy_2k.hdr";
+            TextureImporter hdrTi = AssetImporter.GetAtPath(hdrPath) as TextureImporter;
+            if (hdrTi != null)
+            {
+                bool hdrChanged = false;
+                if (hdrTi.textureShape != TextureImporterShape.TextureCube)
+                {
+                    hdrTi.textureShape = TextureImporterShape.TextureCube;
+                    hdrChanged = true;
+                }
+                if (hdrTi.maxTextureSize < 2048)
+                {
+                    hdrTi.maxTextureSize = 2048;
+                    hdrChanged = true;
+                }
+                if (hdrChanged) hdrTi.SaveAndReimport();
+            }
+
             string texDir = "Assets/AbandonedFPSMap/Textures";
             string[] guids = AssetDatabase.FindAssets("t:Texture2D", new[] { texDir });
             foreach (string guid in guids)
@@ -462,7 +482,9 @@ namespace AbandonedFPSMap.Editor
                         changed = true;
                     }
                 }
-                else if (file.EndsWith("_MS.png", StringComparison.OrdinalIgnoreCase) || file.EndsWith("_Occ.png", StringComparison.OrdinalIgnoreCase))
+                else if (file.EndsWith("_MS.png", StringComparison.OrdinalIgnoreCase) ||
+                         file.EndsWith("_Occ.png", StringComparison.OrdinalIgnoreCase) ||
+                         file.EndsWith("_H.png", StringComparison.OrdinalIgnoreCase))
                 {
                     if (ti.sRGBTexture) { ti.sRGBTexture = false; changed = true; }
                     if (ti.alphaIsTransparency) { ti.alphaIsTransparency = false; changed = true; }
@@ -475,6 +497,103 @@ namespace AbandonedFPSMap.Editor
                 }
 
                 if (changed) ti.SaveAndReimport();
+            }
+        }
+
+        private static void ApplyParallaxHeightMap(Material mat, Texture2D heightTex, float parallaxScale)
+        {
+            if (heightTex == null || !mat.HasProperty("_ParallaxMap")) return;
+            mat.EnableKeyword("_PARALLAXMAP");
+            mat.SetTexture("_ParallaxMap", heightTex);
+            mat.SetTextureScale("_ParallaxMap", mat.GetTextureScale("_BaseMap"));
+            if (mat.HasProperty("_Parallax")) mat.SetFloat("_Parallax", parallaxScale);
+        }
+
+        private static void SetupHDRISkybox(UnityScene scene)
+        {
+            Cubemap cube = AssetDatabase.LoadAssetAtPath<Cubemap>("Assets/AbandonedFPSMap/Textures/PolyHaven_PartlyCloudy_2k.hdr");
+            if (cube == null)
+            {
+                Material fallbackSky = AssetDatabase.LoadAssetAtPath<Material>("Assets/AbandonedFPSMap/Materials/AbandonedOvercastSkybox.mat");
+                if (fallbackSky != null) RenderSettings.skybox = fallbackSky;
+                return;
+            }
+
+            string skyMatPath = "Assets/AbandonedFPSMap/Materials/AbandonedHDRISkybox.mat";
+            Material skyMat = AssetDatabase.LoadAssetAtPath<Material>(skyMatPath);
+            Shader cubeShader = Shader.Find("Skybox/Cubemap");
+            if (cubeShader == null) return;
+
+            if (skyMat == null)
+            {
+                skyMat = new Material(cubeShader);
+                AssetDatabase.CreateAsset(skyMat, skyMatPath);
+            }
+            else if (skyMat.shader != cubeShader)
+            {
+                skyMat.shader = cubeShader;
+            }
+
+            skyMat.SetTexture("_Tex", cube);
+            skyMat.SetFloat("_Exposure", 1.28f);
+            skyMat.SetFloat("_Rotation", 215f);
+            skyMat.SetColor("_Tint", new Color(0.68f, 0.70f, 0.72f, 1f));
+            EditorUtility.SetDirty(skyMat);
+
+            RenderSettings.skybox = skyMat;
+            RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox;
+        }
+
+        private static void SetupStaticGIAndLightingSettings(UnityScene scene, GameObject fpsMapRoot)
+        {
+            string lsPath = "Assets/AbandonedFPSMap/Settings/AbandonedFactory_Lighting.lighting";
+            LightingSettings ls = AssetDatabase.LoadAssetAtPath<LightingSettings>(lsPath);
+            if (ls == null)
+            {
+                ls = new LightingSettings();
+                AssetDatabase.CreateAsset(ls, lsPath);
+            }
+
+            ls.bakedGI = true;
+            ls.realtimeGI = false;
+            ls.lightmapper = LightingSettings.Lightmapper.ProgressiveGPU;
+            ls.lightmapResolution = 4.0f;
+            ls.lightmapMaxSize = 1024;
+            ls.maxBounces = 2;
+            ls.directSampleCount = 16;
+            ls.indirectSampleCount = 128;
+            ls.ao = true;
+            ls.aoMaxDistance = 2.4f;
+            ls.aoExponentIndirect = 1.15f;
+            ls.aoExponentDirect = 0.55f;
+            ls.lightmapCompression = LightmapCompression.NormalQuality;
+            EditorUtility.SetDirty(ls);
+            Lightmapping.lightingSettings = ls;
+
+            StaticEditorFlags staticFlags = StaticEditorFlags.ContributeGI |
+                                            StaticEditorFlags.OccluderStatic |
+                                            StaticEditorFlags.OccludeeStatic |
+                                            StaticEditorFlags.ReflectionProbeStatic;
+
+            foreach (MeshRenderer mr in fpsMapRoot.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                Transform tr = mr.transform;
+                bool skip = false;
+                for (Transform cur = tr; cur != null && cur != fpsMapRoot.transform; cur = cur.parent)
+                {
+                    if (cur.name == "GameplayPickups" || cur.name == "Spawns" || cur.name == "Lights" ||
+                        cur.name.IndexOf("VFX", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        cur.name.IndexOf("Particle", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        cur.name.IndexOf("Smoke", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        skip = true;
+                        break;
+                    }
+                }
+                if (skip) continue;
+
+                GameObjectUtility.SetStaticEditorFlags(mr.gameObject, staticFlags);
+                EditorUtility.SetDirty(mr.gameObject);
             }
         }
 
@@ -510,21 +629,21 @@ namespace AbandonedFPSMap.Editor
             tonemap.mode.Override(TonemappingMode.ACES);
 
             var colorAdj = GetOrAddVolumeComp<ColorAdjustments>(profile);
-            colorAdj.postExposure.Override(0.42f);
-            colorAdj.contrast.Override(14f);
+            colorAdj.postExposure.Override(0.52f);
+            colorAdj.contrast.Override(12f);
             colorAdj.saturation.Override(12f);
             colorAdj.colorFilter.Override(Color.white);
 
             var bloom = GetOrAddVolumeComp<Bloom>(profile);
-            bloom.threshold.Override(1.05f);
-            bloom.intensity.Override(0.36f);
+            bloom.threshold.Override(1.08f);
+            bloom.intensity.Override(0.32f);
             bloom.scatter.Override(0.65f);
             bloom.highQualityFiltering.Override(true);
 
             var smh = GetOrAddVolumeComp<ShadowsMidtonesHighlights>(profile);
-            smh.shadows.Override(new Vector4(0.95f, 0.97f, 1.0f, 0.02f));
+            smh.shadows.Override(new Vector4(0.96f, 0.98f, 1.0f, 0.05f));
             smh.midtones.Override(new Vector4(1.0f, 0.99f, 0.98f, 0.01f));
-            smh.highlights.Override(new Vector4(1.02f, 1.0f, 0.96f, 0.02f));
+            smh.highlights.Override(new Vector4(1.02f, 1.0f, 0.96f, 0.01f));
 
             var vignette = GetOrAddVolumeComp<Vignette>(profile);
             vignette.intensity.Override(0.16f);
