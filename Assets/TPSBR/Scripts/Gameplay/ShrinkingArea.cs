@@ -231,6 +231,17 @@ namespace TPSBR
 			}
 		}
 
+		public override void Spawned()
+		{
+			base.Spawned();
+
+			if (IsActive == false)
+			{
+				if (_shrinkArea != null) _shrinkArea.SetActive(false);
+				if (_shrinkAreaTarget != null) _shrinkAreaTarget.SetActive(false);
+			}
+		}
+
 		// MONOBEHAVIOUR
 
 		private void Start()

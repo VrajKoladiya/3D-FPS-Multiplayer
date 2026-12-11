@@ -8,6 +8,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using UnityScene = UnityEngine.SceneManagement.Scene;
 
@@ -135,7 +136,7 @@ namespace AbandonedFPSMap.Editor
             // 2. Ensure StandaloneManager
             EnsurePrefabInstance<StandaloneManager>(scene, StandaloneManagerPrefabPath, "StandaloneManager");
 
-            // 3. Ensure ShrinkingArea (for Battle Royale)
+            // 3. Ensure ShrinkingArea (for Battle Royale) - keep visual cylinders hidden until Battle Royale activates
             ShrinkingArea shrinkingArea = EnsurePrefabInstance<ShrinkingArea>(scene, ShrinkingAreaPrefabPath, "ShrinkingArea");
             if (shrinkingArea != null)
             {
@@ -147,6 +148,11 @@ namespace AbandonedFPSMap.Editor
                 SetFloatIfExists(soArea, "_startRadius", 115f);
                 SetFloatIfExists(soArea, "_endRadius", 30f);
                 soArea.ApplyModifiedPropertiesWithoutUndo();
+
+                foreach (Transform child in shrinkingArea.transform)
+                {
+                    child.gameObject.SetActive(false);
+                }
                 EditorUtility.SetDirty(shrinkingArea);
             }
 
@@ -168,6 +174,13 @@ namespace AbandonedFPSMap.Editor
             {
                 fpsMapRoot = new GameObject("FPSMap");
                 SceneManager.MoveGameObjectToScene(fpsMapRoot, scene);
+            }
+
+            // 5b. Eliminate coplanar Z-fighting floor overlaps (CompoundFloor_* overlaps ExpandedFloor_* at Y=0) & fix material dullness/wet-plastic look
+            FixFloorOverlapsAndMaterials(scene, fpsMapRoot);
+            if (gameplay != null)
+            {
+                ConfigureRenderSettingsUpdater(scene, gameplay);
             }
 
             // 6. Sync collider transforms before grounding raycasts, then configure SpawnPoints & Pickups
@@ -219,18 +232,371 @@ namespace AbandonedFPSMap.Editor
             rsu.Sun                    = sunLight != null ? sunLight : RenderSettings.sun;
             rsu.Fog                    = true;
             rsu.FogMode                = FogMode.Exponential;
-            rsu.FogColor               = new Color(0.57f, 0.61f, 0.64f, 1f);
-            rsu.FogDensity             = 0.0044f;
+            rsu.FogColor               = new Color(0.63f, 0.68f, 0.74f, 1f);
+            rsu.FogDensity             = 0.0018f;
             rsu.FogStartDistance       = RenderSettings.fogStartDistance;
             rsu.FogEndDistance         = RenderSettings.fogEndDistance;
             rsu.AmbientMode            = AmbientMode.Trilight;
-            rsu.AmbientSkyColor        = new Color(0.64f, 0.70f, 0.77f, 1f);
-            rsu.AmbientEquatorColor    = new Color(0.48f, 0.50f, 0.49f, 1f);
-            rsu.AmbientGroundColor     = new Color(0.28f, 0.27f, 0.24f, 1f);
+            rsu.AmbientSkyColor        = new Color(0.75f, 0.82f, 0.90f, 1f);
+            rsu.AmbientEquatorColor    = new Color(0.62f, 0.63f, 0.62f, 1f);
+            rsu.AmbientGroundColor     = new Color(0.40f, 0.37f, 0.34f, 1f);
             rsu.AmbientLight           = rsu.AmbientSkyColor;
-            rsu.AmbientIntensity       = 1.0f;
+            rsu.AmbientIntensity       = 1.38f;
             rsu.SubtractiveShadowColor = RenderSettings.subtractiveShadowColor;
+            rsu.Process();
             EditorUtility.SetDirty(rsu);
+        }
+
+        private static void FixFloorOverlapsAndMaterials(UnityScene scene, GameObject fpsMapRoot)
+        {
+            // 1. Disable redundant CompoundFloor_* tiles that overlap ExpandedFloor_* at Y = 0 (fixes Z-fighting & center floor seam)
+            int disabledFloors = 0;
+            foreach (Transform tr in fpsMapRoot.GetComponentsInChildren<Transform>(true))
+            {
+                if (tr.name.StartsWith("CompoundFloor_", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (tr.gameObject.activeSelf)
+                    {
+                        tr.gameObject.SetActive(false);
+                        EditorUtility.SetDirty(tr.gameObject);
+                    }
+                    disabledFloors++;
+                }
+            }
+
+            // 2. Ensure upgraded 2048x2048 photogrammetry PBR textures & micro-detail maps import at full crisp resolution
+            ConfigureUpgradedTextureImporters();
+            Texture2D detailAlbedo = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/AbandonedFPSMap/Textures/T_DetailMicro_D.png");
+            Texture2D detailNormal = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/AbandonedFPSMap/Textures/T_DetailMicro_N_GL.png");
+
+            // 3. Calibrate all URP Lit materials for photorealistic PBR shading (accurate _Smoothness, _BumpScale, _OcclusionStrength, Detail Maps, and world-space UV scale)
+            string matDir = "Assets/AbandonedFPSMap/Materials";
+            string[] matGuids = AssetDatabase.FindAssets("t:Material", new[] { matDir });
+            foreach (string g in matGuids)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(g);
+                Material mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (mat == null || mat.shader == null || !mat.shader.name.Contains("Universal Render Pipeline/Lit"))
+                    continue;
+
+                if (mat.name == "MI_AmberBulkheadGlow" || mat.name == "MI_FluorescentGlow" || mat.name == "MI_MonitorGlow" ||
+                    mat.name == "MI_WindowGlass" || mat.name == "MI_FoliageBush" || mat.name == "MI_FoliageVine" || mat.name == "MI_FoliageWeed")
+                {
+                    if (mat.name == "MI_FoliageBush" || mat.name == "MI_FoliageVine" || mat.name == "MI_FoliageWeed")
+                    {
+                        string foliageAlbedoPath = mat.name == "MI_FoliageWeed"
+                            ? "Assets/ScansFactory/AbandonedFactory_Common/Textures/t_DryPlants_01_01_bc.TGA"
+                            : "Assets/Viking Village/Book of the Dead/Vegetation/GreenBush/Materials/GreenBush_Albedo_Opacity.tif";
+                        string foliageNormalPath = mat.name == "MI_FoliageWeed"
+                            ? "Assets/ScansFactory/AbandonedFactory_Common/Textures/t_DryPlants_01_01_n.TGA"
+                            : "Assets/Viking Village/Book of the Dead/Vegetation/GreenBush/Materials/GreenBush_Normal.tif";
+
+                        Texture2D fTex = AssetDatabase.LoadAssetAtPath<Texture2D>(foliageAlbedoPath);
+                        Texture2D fNorm = AssetDatabase.LoadAssetAtPath<Texture2D>(foliageNormalPath);
+                        if (fTex != null) mat.SetTexture("_BaseMap", fTex);
+                        if (fNorm != null)
+                        {
+                            mat.SetTexture("_BumpMap", fNorm);
+                            mat.EnableKeyword("_NORMALMAP");
+                            if (mat.HasProperty("_BumpScale")) mat.SetFloat("_BumpScale", 0.85f);
+                        }
+                        if (mat.HasProperty("_BaseColor"))
+                        {
+                            Color fc = mat.name == "MI_FoliageWeed" ? new Color(0.92f, 0.94f, 0.88f, 1f) : new Color(0.84f, 0.90f, 0.78f, 1f);
+                            mat.SetColor("_BaseColor", fc);
+                        }
+                        mat.SetFloat("_AlphaClip", 1.0f);
+                        mat.EnableKeyword("_ALPHATEST_ON");
+                        if (mat.HasProperty("_Cutoff")) mat.SetFloat("_Cutoff", mat.name == "MI_FoliageWeed" ? 0.35f : 0.48f);
+                        if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 0.16f);
+                        EditorUtility.SetDirty(mat);
+                    }
+                    continue;
+                }
+
+                // Use calibrated PBR channels baked directly into 2048x2048 _MS textures (avoid flattening roughness)
+                if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", 1.0f);
+                if (mat.HasProperty("_Metallic")) mat.SetFloat("_Metallic", 1.0f);
+                if (mat.HasProperty("_OcclusionStrength")) mat.SetFloat("_OcclusionStrength", 0.85f);
+
+                if (mat.name == "MI_AsphaltFloor")
+                {
+                    SetAllTexScale(mat, new Vector2(0.42f, 0.42f));
+                    mat.SetColor("_BaseColor", new Color(0.88f, 0.90f, 0.88f, 1f));
+                    if (mat.HasProperty("_BumpScale")) mat.SetFloat("_BumpScale", 0.90f);
+                    ApplyMicroDetailMaps(mat, detailAlbedo, detailNormal, new Vector2(3.2f, 3.2f), 0.40f, 0.35f);
+                }
+                else if (mat.name == "MI_Concrete" || mat.name == "MI_InteriorFloor")
+                {
+                    SetAllTexScale(mat, new Vector2(0.42f, 0.42f));
+                    mat.SetColor("_BaseColor", mat.name == "MI_InteriorFloor" ? new Color(0.84f, 0.85f, 0.83f, 1f) : new Color(0.86f, 0.87f, 0.85f, 1f));
+                    if (mat.HasProperty("_BumpScale")) mat.SetFloat("_BumpScale", 0.85f);
+                    ApplyMicroDetailMaps(mat, detailAlbedo, detailNormal, new Vector2(3.0f, 3.0f), 0.38f, 0.35f);
+                }
+                else if (mat.name == "MI_ConcreteTrim")
+                {
+                    // Darken recessed floor slab expansion seams so there is no bright stripe down the corridor
+                    SetAllTexScale(mat, new Vector2(0.45f, 0.45f));
+                    mat.SetColor("_BaseColor", new Color(0.42f, 0.43f, 0.42f, 1f));
+                    if (mat.HasProperty("_BumpScale")) mat.SetFloat("_BumpScale", 0.85f);
+                    ApplyMicroDetailMaps(mat, detailAlbedo, detailNormal, new Vector2(3.0f, 3.0f), 0.35f, 0.30f);
+                }
+                else if (mat.name == "MI_JerseyBarrier")
+                {
+                    SetAllTexScale(mat, new Vector2(0.55f, 0.55f));
+                    mat.SetColor("_BaseColor", new Color(0.88f, 0.89f, 0.86f, 1f));
+                    if (mat.HasProperty("_BumpScale")) mat.SetFloat("_BumpScale", 0.95f);
+                    ApplyMicroDetailMaps(mat, detailAlbedo, detailNormal, new Vector2(3.5f, 3.5f), 0.40f, 0.35f);
+                }
+                else if (mat.name == "MI_OpsWallWainscot")
+                {
+                    SetAllTexScale(mat, new Vector2(0.38f, 0.38f));
+                    mat.SetColor("_BaseColor", new Color(0.95f, 0.94f, 0.92f, 1f));
+                    if (mat.HasProperty("_BumpScale")) mat.SetFloat("_BumpScale", 1.0f);
+                    ApplyMicroDetailMaps(mat, detailAlbedo, detailNormal, new Vector2(3.5f, 3.5f), 0.35f, 0.35f);
+                }
+                else if (mat.name == "MI_CorrugatedRust" || mat.name == "MI_RustedWreck")
+                {
+                    SetAllTexScale(mat, new Vector2(0.42f, 0.42f));
+                    mat.SetColor("_BaseColor", new Color(0.96f, 0.94f, 0.92f, 1f));
+                    if (mat.HasProperty("_BumpScale")) mat.SetFloat("_BumpScale", 0.95f);
+                    ApplyMicroDetailMaps(mat, detailAlbedo, detailNormal, new Vector2(3.5f, 3.5f), 0.35f, 0.30f);
+                }
+                else if (mat.name == "MI_ContainerRed" || mat.name == "MI_ContainerBlue" || mat.name == "MI_ContainerOlive" || mat.name == "MI_ToolRed")
+                {
+                    SetAllTexScale(mat, new Vector2(0.45f, 0.45f));
+                    if (mat.name == "MI_ContainerRed")   mat.SetColor("_BaseColor", new Color(0.68f, 0.21f, 0.16f, 1f));
+                    if (mat.name == "MI_ContainerBlue")  mat.SetColor("_BaseColor", new Color(0.19f, 0.38f, 0.58f, 1f));
+                    if (mat.name == "MI_ContainerOlive") mat.SetColor("_BaseColor", new Color(0.44f, 0.47f, 0.38f, 1f));
+                    if (mat.name == "MI_ToolRed")        mat.SetColor("_BaseColor", new Color(0.74f, 0.14f, 0.10f, 1f));
+                    if (mat.HasProperty("_BumpScale")) mat.SetFloat("_BumpScale", 0.90f);
+                    ApplyMicroDetailMaps(mat, detailAlbedo, detailNormal, new Vector2(3.5f, 3.5f), 0.38f, 0.35f);
+                }
+                else if (mat.name == "MI_WoodCrate" || mat.name == "MI_WoodFrame")
+                {
+                    SetAllTexScale(mat, new Vector2(0.78f, 0.78f));
+                    mat.SetColor("_BaseColor", mat.name == "MI_WoodFrame" ? new Color(0.84f, 0.80f, 0.74f, 1f) : new Color(0.95f, 0.92f, 0.88f, 1f));
+                    if (mat.HasProperty("_BumpScale")) mat.SetFloat("_BumpScale", 1.0f);
+                    ApplyMicroDetailMaps(mat, detailAlbedo, detailNormal, new Vector2(3.0f, 3.0f), 0.32f, 0.25f);
+                }
+                else if (mat.name == "MI_MilitaryCargo")
+                {
+                    SetAllTexScale(mat, new Vector2(0.55f, 0.55f));
+                    mat.SetColor("_BaseColor", new Color(0.62f, 0.66f, 0.54f, 1f));
+                    if (mat.HasProperty("_BumpScale")) mat.SetFloat("_BumpScale", 0.90f);
+                    ApplyMicroDetailMaps(mat, detailAlbedo, detailNormal, new Vector2(3.2f, 3.2f), 0.35f, 0.30f);
+                }
+                else if (mat.name == "MI_RoofMetal" || mat.name == "MI_MetalDeck" || mat.name == "MI_CeilingDeck" || mat.name == "MI_SteelFrame")
+                {
+                    float s = mat.name == "MI_MetalDeck" ? 0.85f : 0.55f;
+                    SetAllTexScale(mat, new Vector2(s, s));
+                    mat.SetColor("_BaseColor", mat.name == "MI_SteelFrame" ? new Color(0.78f, 0.80f, 0.82f, 1f) : new Color(0.90f, 0.91f, 0.92f, 1f));
+                    if (mat.HasProperty("_BumpScale")) mat.SetFloat("_BumpScale", 0.95f);
+                    ApplyMicroDetailMaps(mat, detailAlbedo, detailNormal, new Vector2(3.5f, 3.5f), 0.35f, 0.30f);
+                }
+                else if (mat.name == "MI_OuterTerrain")
+                {
+                    SetAllTexScale(mat, new Vector2(0.14f, 0.14f));
+                    mat.SetColor("_BaseColor", new Color(0.94f, 0.94f, 0.92f, 1f));
+                    if (mat.HasProperty("_BumpScale")) mat.SetFloat("_BumpScale", 0.95f);
+                    ApplyMicroDetailMaps(mat, detailAlbedo, detailNormal, new Vector2(4.5f, 4.5f), 0.40f, 0.35f);
+                }
+                else if (mat.name == "MI_TreeBark" || mat.name == "MI_VanWhite" || mat.name == "MI_DarkRubber")
+                {
+                    SetAllTexScale(mat, new Vector2(0.55f, 0.55f));
+                    if (mat.HasProperty("_BumpScale")) mat.SetFloat("_BumpScale", 0.90f);
+                }
+
+                EditorUtility.SetDirty(mat);
+            }
+
+            // 4. Populate & calibrate VolumeProfile with ACES Tonemapping, ColorAdjustments, Bloom, ShadowsMidtonesHighlights & Vignette
+            ConfigurePostProcessingProfile();
+
+            // 5. Ensure SSAO is active on High & Ultra URP renderers for crisp contact shadows around cover & crates
+            EnsureSSAOFeature("Assets/TPSBR/Resources/Settings/URP/Renderer_03_High.asset", 1.6f, 0.25f);
+            EnsureSSAOFeature("Assets/TPSBR/Resources/Settings/URP/Renderer_04_Ultra.asset", 2.2f, 0.18f);
+
+            // 6. Upgrade Skybox & Directional Sun warmth/contrast
+            Material skyMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/AbandonedFPSMap/Materials/AbandonedOvercastSkybox.mat");
+            if (skyMat != null)
+            {
+                if (skyMat.HasProperty("_SkyZenithColor"))  skyMat.SetColor("_SkyZenithColor", new Color(0.18f, 0.36f, 0.62f, 1f));
+                if (skyMat.HasProperty("_SkyHorizonColor")) skyMat.SetColor("_SkyHorizonColor", new Color(0.62f, 0.68f, 0.75f, 1f));
+                if (skyMat.HasProperty("_Exposure"))        skyMat.SetFloat("_Exposure", 1.25f);
+                if (skyMat.HasProperty("_CloudCoverage"))   skyMat.SetFloat("_CloudCoverage", 0.48f);
+                EditorUtility.SetDirty(skyMat);
+                RenderSettings.skybox = skyMat;
+            }
+
+            Light sun = FindSunLight(scene);
+            if (sun != null)
+            {
+                sun.intensity = 3.25f;
+                sun.color = new Color(1.0f, 0.96f, 0.89f);
+                sun.shadows = LightShadows.Soft;
+                sun.shadowNormalBias = 0.015f;
+                EditorUtility.SetDirty(sun);
+            }
+
+            Debug.Log($"[AbandonedFPSMap] Disabled {disabledFloors} overlapping CompoundFloor tiles and upgraded materials, PBR detail, ACES post-processing & lighting.");
+        }
+
+        private static void ConfigureUpgradedTextureImporters()
+        {
+            string texDir = "Assets/AbandonedFPSMap/Textures";
+            string[] guids = AssetDatabase.FindAssets("t:Texture2D", new[] { texDir });
+            foreach (string guid in guids)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                TextureImporter ti = AssetImporter.GetAtPath(path) as TextureImporter;
+                if (ti == null) continue;
+
+                string file = Path.GetFileName(path);
+                bool changed = false;
+                if (file.EndsWith("_N_GL.png", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (ti.textureType != TextureImporterType.NormalMap)
+                    {
+                        ti.textureType = TextureImporterType.NormalMap;
+                        changed = true;
+                    }
+                }
+                else if (file.EndsWith("_MS.png", StringComparison.OrdinalIgnoreCase) || file.EndsWith("_Occ.png", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (ti.sRGBTexture) { ti.sRGBTexture = false; changed = true; }
+                    if (ti.alphaIsTransparency) { ti.alphaIsTransparency = false; changed = true; }
+                }
+
+                if (ti.maxTextureSize < 2048)
+                {
+                    ti.maxTextureSize = 2048;
+                    changed = true;
+                }
+
+                if (changed) ti.SaveAndReimport();
+            }
+        }
+
+        private static void ApplyMicroDetailMaps(Material mat, Texture2D detailAlbedo, Texture2D detailNormal, Vector2 scale, float albedoScale, float normalScale)
+        {
+            if (detailAlbedo == null && detailNormal == null) return;
+            mat.EnableKeyword("_DETAIL_MULX2");
+            if (detailAlbedo != null && mat.HasProperty("_DetailAlbedoMap"))
+            {
+                mat.SetTexture("_DetailAlbedoMap", detailAlbedo);
+                mat.SetTextureScale("_DetailAlbedoMap", scale);
+            }
+            if (detailNormal != null && mat.HasProperty("_DetailNormalMap"))
+            {
+                mat.SetTexture("_DetailNormalMap", detailNormal);
+                mat.SetTextureScale("_DetailNormalMap", scale);
+            }
+            if (mat.HasProperty("_DetailAlbedoMapScale")) mat.SetFloat("_DetailAlbedoMapScale", albedoScale);
+            if (mat.HasProperty("_DetailNormalMapScale")) mat.SetFloat("_DetailNormalMapScale", normalScale);
+        }
+
+        private static void ConfigurePostProcessingProfile()
+        {
+            string profilePath = "Assets/AbandonedFPSMap/Settings/AbandonedFactory_VolumeProfile.asset";
+            VolumeProfile profile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(profilePath);
+            if (profile == null)
+            {
+                profile = ScriptableObject.CreateInstance<VolumeProfile>();
+                AssetDatabase.CreateAsset(profile, profilePath);
+            }
+
+            var tonemap = GetOrAddVolumeComp<Tonemapping>(profile);
+            tonemap.mode.Override(TonemappingMode.ACES);
+
+            var colorAdj = GetOrAddVolumeComp<ColorAdjustments>(profile);
+            colorAdj.postExposure.Override(0.42f);
+            colorAdj.contrast.Override(14f);
+            colorAdj.saturation.Override(12f);
+            colorAdj.colorFilter.Override(Color.white);
+
+            var bloom = GetOrAddVolumeComp<Bloom>(profile);
+            bloom.threshold.Override(1.05f);
+            bloom.intensity.Override(0.36f);
+            bloom.scatter.Override(0.65f);
+            bloom.highQualityFiltering.Override(true);
+
+            var smh = GetOrAddVolumeComp<ShadowsMidtonesHighlights>(profile);
+            smh.shadows.Override(new Vector4(0.95f, 0.97f, 1.0f, 0.02f));
+            smh.midtones.Override(new Vector4(1.0f, 0.99f, 0.98f, 0.01f));
+            smh.highlights.Override(new Vector4(1.02f, 1.0f, 0.96f, 0.02f));
+
+            var vignette = GetOrAddVolumeComp<Vignette>(profile);
+            vignette.intensity.Override(0.16f);
+            vignette.smoothness.Override(0.38f);
+
+            EditorUtility.SetDirty(profile);
+        }
+
+        private static T GetOrAddVolumeComp<T>(VolumeProfile profile) where T : VolumeComponent
+        {
+            if (profile.TryGet(out T existing))
+                return existing;
+
+            T comp = profile.Add<T>(true);
+            comp.hideFlags = HideFlags.HideInInspector | HideFlags.HideInHierarchy;
+            AssetDatabase.AddObjectToAsset(comp, profile);
+            EditorUtility.SetDirty(comp);
+            EditorUtility.SetDirty(profile);
+            return comp;
+        }
+
+        private static void EnsureSSAOFeature(string rendererPath, float intensity, float radius)
+        {
+            var rData = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(rendererPath);
+            if (rData == null) return;
+
+            foreach (var feat in rData.rendererFeatures)
+            {
+                if (feat != null && feat.GetType().Name.Contains("ScreenSpaceAmbientOcclusion"))
+                {
+                    if (!feat.isActive)
+                    {
+                        feat.SetActive(true);
+                        EditorUtility.SetDirty(feat);
+                        EditorUtility.SetDirty(rData);
+                    }
+                    return;
+                }
+            }
+
+            Type ssaoType = Type.GetType("UnityEngine.Rendering.Universal.ScreenSpaceAmbientOcclusion, Unity.RenderPipelines.Universal.Runtime");
+            if (ssaoType == null) return;
+
+            var ssao = ScriptableObject.CreateInstance(ssaoType) as ScriptableRendererFeature;
+            if (ssao == null) return;
+
+            ssao.name = "ScreenSpaceAmbientOcclusion";
+            ssao.SetActive(true);
+            SerializedObject soSsao = new SerializedObject(ssao);
+            SerializedProperty settings = soSsao.FindProperty("m_Settings");
+            if (settings != null)
+            {
+                var pInt = settings.FindPropertyRelative("Intensity");
+                if (pInt != null) pInt.floatValue = intensity;
+                var pRad = settings.FindPropertyRelative("Radius");
+                if (pRad != null) pRad.floatValue = radius;
+                var pDown = settings.FindPropertyRelative("Downsample");
+                if (pDown != null) pDown.boolValue = true;
+                soSsao.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            AssetDatabase.AddObjectToAsset(ssao, rData);
+            rData.rendererFeatures.Add(ssao);
+            EditorUtility.SetDirty(rData);
+        }
+
+        private static void SetAllTexScale(Material mat, Vector2 scale)
+        {
+            if (mat.HasProperty("_BaseMap")) mat.SetTextureScale("_BaseMap", scale);
+            if (mat.HasProperty("_BumpMap")) mat.SetTextureScale("_BumpMap", scale);
+            if (mat.HasProperty("_MetallicGlossMap")) mat.SetTextureScale("_MetallicGlossMap", scale);
+            if (mat.HasProperty("_OcclusionMap")) mat.SetTextureScale("_OcclusionMap", scale);
         }
 
         private static void ConfigureSceneMap(Gameplay gameplay)
@@ -423,7 +789,7 @@ namespace AbandonedFPSMap.Editor
             Vector3[] barrelPositions = new Vector3[]
             {
                 new Vector3( -4.5f, 1.0f,   6.5f),
-                new Vector3(  5.5f, 1.0f,  -6.5f),
+                new Vector3(  3.2f, 1.0f,  -6.5f),
                 new Vector3(-14.5f, 1.0f, -21.0f),
                 new Vector3( 15.5f, 1.0f,  21.0f),
             };
@@ -445,13 +811,22 @@ namespace AbandonedFPSMap.Editor
                 inst.name = $"{prefix}_{i + 1}";
                 inst.transform.SetParent(parent, false);
 
+                inst.transform.position = Vector3.zero;
+                inst.transform.rotation = Quaternion.Euler(0f, (i * 55f) % 360f, 0f);
+
+                float minOffsetY = 0f;
+                foreach (Renderer r in inst.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (r.bounds.min.y < minOffsetY)
+                        minOffsetY = r.bounds.min.y;
+                }
+
                 Vector3 pos = coords[i];
                 if (TryFindGroundY(phys, pos, out float gy))
                 {
-                    pos.y = gy + 0.04f;
+                    pos.y = gy + Mathf.Max(0.02f, -minOffsetY + 0.01f);
                 }
                 inst.transform.position = pos;
-                inst.transform.rotation = Quaternion.Euler(0f, (i * 55f) % 360f, 0f);
             }
         }
 
@@ -462,7 +837,8 @@ namespace AbandonedFPSMap.Editor
             {
                 foreach (ReflectionProbe rp in root.GetComponentsInChildren<ReflectionProbe>(true))
                 {
-                    rp.resolution = 128;
+                    rp.resolution = 256;
+                    rp.intensity = 0.55f;
                     rp.refreshMode = ReflectionProbeRefreshMode.OnAwake;
                     rp.timeSlicingMode = ReflectionProbeTimeSlicingMode.AllFacesAtOnce;
                     EditorUtility.SetDirty(rp);
@@ -551,13 +927,20 @@ namespace AbandonedFPSMap.Editor
 
         private static bool TryFindGroundY(PhysicsScene phys, Vector3 approxPos, out float groundY)
         {
-            Vector3 origin = new Vector3(approxPos.x, approxPos.y + 8f, approxPos.z);
-            if (phys.Raycast(origin, Vector3.down, out RaycastHit hit, 25f, 1 << 0, QueryTriggerInteraction.Ignore))
+            // Raycast from inside ground/warehouse interior height first (2.6m) so roofs & skybridges aren't hit
+            Vector3 lowOrigin = new Vector3(approxPos.x, 2.6f, approxPos.z);
+            if (phys.Raycast(lowOrigin, Vector3.down, out RaycastHit hit, 6f, 1 << 0, QueryTriggerInteraction.Ignore))
             {
                 groundY = hit.point.y;
                 return true;
             }
-            groundY = approxPos.y;
+            Vector3 highOrigin = new Vector3(approxPos.x, approxPos.y + 8f, approxPos.z);
+            if (phys.Raycast(highOrigin, Vector3.down, out RaycastHit highHit, 25f, 1 << 0, QueryTriggerInteraction.Ignore))
+            {
+                groundY = highHit.point.y;
+                return true;
+            }
+            groundY = 0.05f;
             return false;
         }
 
