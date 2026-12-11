@@ -21,6 +21,14 @@ MonoBehaviour:
     _recommendedPlayers: 8
     _maxPlayers: 8
     _showInMapSelection: 1
+  - _id: Map.AbandonedFactoryFPS
+    _scenePath: Scenes/AbandonedFactoryFPS
+    _displayName: Abandoned Factory (UE5 FPS)
+    _description: Tactical abandoned industrial factory arena with twin warehouses, central alley, rail yard, silos, volumetric fog, and baked NavMesh for multiplayer PvP & AI Bots.
+    _image: {fileID: 21300000, guid: 9654187ce0e77ad4fbd5cdbfbf55a8a0, type: 3}
+    _recommendedPlayers: 8
+    _maxPlayers: 8
+    _showInMapSelection: 1
   - _id: Map.AbandonedFactory
     _scenePath: ScansFactory/AbandonedFactory_URP/Demo/Factory_01_Day_URP
     _displayName: Abandoned Factory (FPS)

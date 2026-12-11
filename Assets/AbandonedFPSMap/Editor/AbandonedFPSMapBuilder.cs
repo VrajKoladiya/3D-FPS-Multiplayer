@@ -790,7 +790,7 @@ namespace AbandonedFPSMap.Editor
             Transform atmoFolder = GetOrCreateFolder(folders, mapRoot.transform, "FPSMap/Atmosphere");
             CreatePostProcessVolume(atmoFolder);
 
-            // 10. Overview Main Camera (matches Unreal (-10500, -500, 5200))
+            // 10. Overview Main Camera (disabled at runtime so TPSBR SceneCamera takes over cleanly)
             GameObject camGo = new GameObject("Main Camera");
             camGo.tag = "MainCamera";
             camGo.transform.position = new Vector3(-5.0f, 52.0f, -105.0f);
@@ -802,8 +802,13 @@ namespace AbandonedFPSMap.Editor
             camData.renderPostProcessing = true;
             camData.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
 
+            // 11. Integrate TPSBR Multiplayer Systems (Gameplay, NetworkGame, StandaloneManager, ShrinkingArea, SpawnPoints, Pickups, NavMesh)
+            AbandonedFPSMapIntegration.IntegrateScene(scene);
+
             EditorSceneManager.SaveScene(scene, SceneSavePath);
-            Debug.Log($"[AbandonedFPSMap] Scene built cleanly! Meshes={spawnedMeshes}, Lights={spawnedLights}, Spawns={spawnedSpawns}, Saved={SceneSavePath}");
+            AbandonedFPSMapIntegration.RegisterBuildSettings();
+            AbandonedFPSMapIntegration.RegisterMapSettings();
+            Debug.Log($"[AbandonedFPSMap] Scene built & integrated cleanly! Meshes={spawnedMeshes}, Lights={spawnedLights}, Spawns={spawnedSpawns}, Saved={SceneSavePath}");
         }
 
         private static void CreateReflectionProbe(Transform parent, string name, Vector3 pos, Vector3 size)

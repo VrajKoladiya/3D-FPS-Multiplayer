@@ -29,6 +29,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/TPSBR/Scenes/ModernWarzone_City.unity
     guid: 7335eb049ac274b468a273695e5764fd
+  - enabled: 1
+    path: Assets/Scenes/AbandonedFactoryFPS.unity
+    guid: 6fc7d981a373e4247ad6c370351481a1
   m_configObjects:
     com.unity.adaptiveperformance.loader_settings: {fileID: 11400000, guid: 153b968b30545c541af5f83636fe2d79, type: 2}
     com.unity.adaptiveperformance.simulator.provider_settings: {fileID: 11400000, guid: ec9df76ff07664e408cb1fa756459094, type: 2}
