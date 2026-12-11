@@ -8,12 +8,12 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: AbandonedOvercastSkybox
-  m_Shader: {fileID: 106, guid: 0000000000000000f000000000000000, type: 0}
+  m_Shader: {fileID: 4800000, guid: 8ac7d559b6bf53a49b6f5fea76876178, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords:
+  m_ValidKeywords: []
+  m_InvalidKeywords:
   - _SUNDISK_HIGH_QUALITY
-  m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
@@ -27,12 +27,21 @@ Material:
     m_Ints: []
     m_Floats:
     - _AtmosphereThickness: 0.95
-    - _Exposure: 1.15
+    - _CloudCoverage: 0.54
+    - _CloudScale: 1.15
+    - _CloudSoftness: 0.22
+    - _Exposure: 1.18
     - _SunDisk: 2
     - _SunSize: 0.035
     - _SunSizeConvergence: 5
     m_Colors:
-    - _GroundColor: {r: 0.52, g: 0.55, b: 0.56, a: 1}
+    - _CloudLitColor: {r: 0.97, g: 0.98, b: 1, a: 1}
+    - _CloudShadowColor: {r: 0.42, g: 0.48, b: 0.55, a: 1}
+    - _GroundColor: {r: 0.48, g: 0.52, b: 0.54, a: 1}
+    - _SkyHorizonColor: {r: 0.58, g: 0.64, b: 0.7, a: 1}
     - _SkyTint: {r: 0.58, g: 0.64, b: 0.72, a: 1}
+    - _SkyZenithColor: {r: 0.2, g: 0.36, b: 0.58, a: 1}
+    - _SunColor: {r: 1, g: 0.94, b: 0.82, a: 1}
+    - _WindSpeed: {r: 0.008, g: 0.004, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -39,17 +39,19 @@ namespace AbandonedFPSMap.Editor
 
             ConfigureTextures();
             ConfigureModels();
+            EnsureSSAOOnUltraRenderer();
 
             Dictionary<string, Material> mats = CreateAllMaterials(exp["materials"] as JObject);
             Material mistMat = CreateMistMaterial();
+            Material beamMat = CreateLightBeamMaterial();
             Material particleSmokeMat = CreateParticleSmokeMaterial();
-            Material particleSparkMat = CreateParticleGlowMaterial("VFX_SparkParticle", new Color(1.0f, 0.65f, 0.2f, 1.0f), true);
-            Material particleDustMat = CreateParticleGlowMaterial("VFX_DustParticle", new Color(0.85f, 0.87f, 0.82f, 0.35f), false);
+            Material particleSparkMat = CreateParticleGlowMaterial("VFX_SparkParticle", new Color(1.0f, 0.68f, 0.22f, 1.0f), true);
+            Material particleDustMat = CreateParticleGlowMaterial("VFX_DustParticle", new Color(0.88f, 0.90f, 0.84f, 0.42f), false);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
-            BuildScene(exp, mats, mistMat, particleSmokeMat, particleSparkMat, particleDustMat);
+            BuildScene(exp, mats, mistMat, beamMat, particleSmokeMat, particleSparkMat, particleDustMat);
         }
 
         private static void ConfigureTextures()
@@ -306,8 +308,10 @@ namespace AbandonedFPSMap.Editor
 
         private static Material CreateOvercastSkyboxMaterial()
         {
-            Shader skyShader = Shader.Find("Skybox/Procedural");
+            Shader skyShader = Shader.Find("AbandonedFPSMap/AbandonedCloudSkyURP");
+            if (skyShader == null) skyShader = Shader.Find("Skybox/Procedural");
             if (skyShader == null) return null;
+
             string skyPath = $"{MaterialsAssetPath}/AbandonedOvercastSkybox.mat";
             Material mat = AssetDatabase.LoadAssetAtPath<Material>(skyPath);
             if (mat == null)
@@ -317,14 +321,84 @@ namespace AbandonedFPSMap.Editor
             }
             else mat.shader = skyShader;
 
-            mat.SetFloat("_SunSize", 0.035f);
-            mat.SetFloat("_SunSizeConvergence", 5.0f);
-            mat.SetFloat("_AtmosphereThickness", 0.95f);
-            mat.SetColor("_SkyTint", new Color(0.58f, 0.64f, 0.72f, 1.0f));
-            mat.SetColor("_GroundColor", new Color(0.52f, 0.55f, 0.56f, 1.0f));
-            mat.SetFloat("_Exposure", 1.15f);
+            if (skyShader.name == "AbandonedFPSMap/AbandonedCloudSkyURP")
+            {
+                mat.SetColor("_SkyZenithColor", new Color(0.20f, 0.36f, 0.58f, 1.0f));
+                mat.SetColor("_SkyHorizonColor", new Color(0.58f, 0.64f, 0.70f, 1.0f));
+                mat.SetColor("_GroundColor", new Color(0.48f, 0.52f, 0.54f, 1.0f));
+                mat.SetColor("_CloudLitColor", new Color(0.97f, 0.98f, 1.0f, 1.0f));
+                mat.SetColor("_CloudShadowColor", new Color(0.42f, 0.48f, 0.55f, 1.0f));
+                mat.SetColor("_SunColor", new Color(1.0f, 0.94f, 0.82f, 1.0f));
+                mat.SetFloat("_CloudCoverage", 0.54f);
+                mat.SetFloat("_CloudSoftness", 0.22f);
+                mat.SetFloat("_CloudScale", 1.15f);
+                mat.SetVector("_WindSpeed", new Vector4(0.008f, 0.004f, 0f, 0f));
+                mat.SetFloat("_Exposure", 1.18f);
+            }
             EditorUtility.SetDirty(mat);
             return mat;
+        }
+
+        private static Material CreateLightBeamMaterial()
+        {
+            string matPath = $"{MaterialsAssetPath}/M_VolumetricLightBeam.mat";
+            Shader sh = Shader.Find("AbandonedFPSMap/AbandonedLightBeamURP");
+            if (sh == null) sh = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            Material mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (mat == null)
+            {
+                mat = new Material(sh);
+                AssetDatabase.CreateAsset(mat, matPath);
+            }
+            else mat.shader = sh;
+
+            mat.SetColor("_BaseColor", new Color(1.0f, 0.88f, 0.66f, 0.13f));
+            if (mat.HasProperty("_FresnelPower")) mat.SetFloat("_FresnelPower", 2.4f);
+            if (mat.HasProperty("_FadeStart")) mat.SetFloat("_FadeStart", 1.0f);
+            if (mat.HasProperty("_FadeEnd")) mat.SetFloat("_FadeEnd", 0.08f);
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        private static void EnsureSSAOOnUltraRenderer()
+        {
+            try
+            {
+                var rData = AssetDatabase.LoadAssetAtPath<UniversalRendererData>("Assets/TPSBR/Resources/Settings/URP/Renderer_04_Ultra.asset");
+                if (rData == null) return;
+
+                foreach (var feat in rData.rendererFeatures)
+                {
+                    if (feat != null && feat.GetType().Name.Contains("ScreenSpaceAmbientOcclusion"))
+                    {
+                        if (!feat.isActive)
+                        {
+                            feat.SetActive(true);
+                            EditorUtility.SetDirty(feat);
+                            EditorUtility.SetDirty(rData);
+                        }
+                        return;
+                    }
+                }
+
+                Type ssaoType = Type.GetType("UnityEngine.Rendering.Universal.ScreenSpaceAmbientOcclusion, Unity.RenderPipelines.Universal.Runtime");
+                if (ssaoType == null) return;
+
+                var ssao = ScriptableObject.CreateInstance(ssaoType) as ScriptableRendererFeature;
+                if (ssao == null) return;
+
+                ssao.name = "ScreenSpaceAmbientOcclusion";
+                ssao.SetActive(true);
+                AssetDatabase.AddObjectToAsset(ssao, rData);
+                rData.rendererFeatures.Add(ssao);
+                rData.SetDirty();
+                EditorUtility.SetDirty(rData);
+                AssetDatabase.SaveAssets();
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("[AbandonedFPSMap] SSAO setup skipped: " + ex.Message);
+            }
         }
 
         private static Material CreateMistMaterial()
@@ -452,6 +526,7 @@ namespace AbandonedFPSMap.Editor
             JObject exp,
             Dictionary<string, Material> mats,
             Material mistMat,
+            Material beamMat,
             Material smokeParticleMat,
             Material sparkParticleMat,
             Material dustParticleMat)
@@ -537,15 +612,32 @@ namespace AbandonedFPSMap.Editor
                         float inner = lp["InnerConeAngle"] != null ? lp["InnerConeAngle"].Value<float>() : 14f;
                         ul.spotAngle = Mathf.Clamp(outer * 2.0f, 10f, 140f);
                         ul.innerSpotAngle = Mathf.Clamp(inner * 2.0f, 5f, ul.spotAngle);
-                        ul.intensity = Mathf.Clamp(ueInt * 0.08f, 12f, 650f);
+                        ul.intensity = Mathf.Clamp(ueInt * 0.16f, 25f, 1450f);
+                        ul.color = new Color(1.0f, 0.94f, 0.80f, 1f);
                         ul.shadows = LightShadows.Soft;
                     }
                     else
                     {
                         ul.type = LightType.Point;
-                        // Warehouse & interior bulbs
-                        ul.intensity = Mathf.Clamp(ueInt * 0.045f, 3.0f, 85f);
-                        ul.shadows = ueInt >= 800f && spawnedLights < 8 ? LightShadows.Soft : LightShadows.None;
+                        if (label.Contains("FrontBay") || label.Contains("FrontDoor"))
+                        {
+                            ul.intensity = 135f;
+                            ul.range = Mathf.Max(18f, ul.range);
+                            ul.color = new Color(1.0f, 0.80f, 0.50f, 1f);
+                            ul.shadows = LightShadows.Soft;
+                        }
+                        else
+                        {
+                            ul.intensity = Mathf.Clamp(ueInt * 0.085f, 8f, 120f);
+                            ul.shadows = ueInt >= 800f && spawnedLights < 6 ? LightShadows.Soft : LightShadows.None;
+                        }
+
+                        if (label.Contains("RightWh_FrontDoor") || label.Contains("Mid") || label.Contains("Garage"))
+                        {
+                            var flk = lgo.AddComponent<global::AbandonedFPSMap.AbandonedFlickerLight>();
+                            flk.baseIntensity = ul.intensity;
+                            flk.randomSeed = spawnedLights * 2.13f + 0.7f;
+                        }
                     }
 
                     spawnedLights++;
@@ -646,22 +738,22 @@ namespace AbandonedFPSMap.Editor
             Light sun = sunGo.AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.color = new Color(1.0f, 0.96f, 0.91f);
-            sun.intensity = 2.45f;
+            sun.intensity = 2.75f;
             sun.shadows = LightShadows.Soft;
-            sun.shadowStrength = 0.86f;
+            sun.shadowStrength = 0.85f;
 
-            // 6. Overcast Procedural Skybox, Environment Sky, Ambient & Exponential Abandoned Fog
+            // 6. Overcast Cloud Skybox, Environment Sky, Ambient & Exponential Abandoned Fog
             Material skyMat = CreateOvercastSkyboxMaterial();
             if (skyMat != null) RenderSettings.skybox = skyMat;
             RenderSettings.sun = sun;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.56f, 0.60f, 0.65f);
-            RenderSettings.ambientEquatorColor = new Color(0.42f, 0.44f, 0.42f);
-            RenderSettings.ambientGroundColor = new Color(0.24f, 0.23f, 0.20f);
+            RenderSettings.ambientSkyColor = new Color(0.64f, 0.70f, 0.77f);
+            RenderSettings.ambientEquatorColor = new Color(0.48f, 0.50f, 0.49f);
+            RenderSettings.ambientGroundColor = new Color(0.28f, 0.27f, 0.24f);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Exponential;
-            RenderSettings.fogColor = new Color(0.57f, 0.60f, 0.63f);
-            RenderSettings.fogDensity = 0.0046f;
+            RenderSettings.fogColor = new Color(0.57f, 0.61f, 0.64f);
+            RenderSettings.fogDensity = 0.0044f;
             DynamicGI.UpdateEnvironment();
 
             // 7. Reflection Probes for Wet Puddles & Rusted Industrial Metals
@@ -671,18 +763,28 @@ namespace AbandonedFPSMap.Editor
             CreateReflectionProbe(lightingFolder, "ReflectionProbe_WestRailYard", new Vector3(-61f, 4.5f, -10f), new Vector3(36f, 16f, 90f));
             CreateReflectionProbe(lightingFolder, "ReflectionProbe_EastSiloYard", new Vector3(52f, 5.0f, 0f), new Vector3(30f, 18f, 90f));
 
-            // 8. Volumetric VFX Particle Systems (Drifting Mist, Dust Motes, Substation Sparks)
+            // 8. Volumetric VFX Particle Systems & Light Beams
             Transform vfxFolder = GetOrCreateFolder(folders, mapRoot.transform, "FPSMap/VFX");
-            CreateGroundMistVFX(vfxFolder, "VFX_AlleyDriftingFog", new Vector3(2.2f, 0.7f, 12.5f), new Vector3(6f, 0.6f, 10f), smokeParticleMat);
-            CreateGroundMistVFX(vfxFolder, "VFX_SouthGateMist", new Vector3(1.5f, 0.7f, -58.0f), new Vector3(12f, 0.6f, 10f), smokeParticleMat);
-            CreateGroundMistVFX(vfxFolder, "VFX_WestRailMist", new Vector3(-59.0f, 0.7f, -4.0f), new Vector3(8f, 0.6f, 16f), smokeParticleMat);
-            CreateGroundMistVFX(vfxFolder, "VFX_EastSiloMist", new Vector3(51.0f, 0.7f, -6.0f), new Vector3(8f, 0.6f, 14f), smokeParticleMat);
-            CreateGroundMistVFX(vfxFolder, "VFX_NorthScrapMist", new Vector3(-3.0f, 0.7f, 63.0f), new Vector3(14f, 0.6f, 10f), smokeParticleMat);
+            CreateGroundMistVFX(vfxFolder, "VFX_AlleyDriftingFog", new Vector3(2.2f, 0.75f, 12.5f), new Vector3(8f, 0.7f, 14f), smokeParticleMat);
+            CreateGroundMistVFX(vfxFolder, "VFX_SouthGateMist", new Vector3(1.5f, 0.75f, -58.0f), new Vector3(14f, 0.7f, 12f), smokeParticleMat);
+            CreateGroundMistVFX(vfxFolder, "VFX_WestRailMist", new Vector3(-59.0f, 0.75f, -4.0f), new Vector3(10f, 0.7f, 18f), smokeParticleMat);
+            CreateGroundMistVFX(vfxFolder, "VFX_EastSiloMist", new Vector3(51.0f, 0.75f, -6.0f), new Vector3(10f, 0.7f, 16f), smokeParticleMat);
+            CreateGroundMistVFX(vfxFolder, "VFX_NorthScrapMist", new Vector3(-3.0f, 0.75f, 63.0f), new Vector3(14f, 0.7f, 12f), smokeParticleMat);
 
-            CreateDustMotesVFX(vfxFolder, "VFX_CentralAlleyDust", new Vector3(1.0f, 3.2f, 0f), new Vector3(10f, 4.5f, 24f), dustParticleMat);
-            CreateDustMotesVFX(vfxFolder, "VFX_LeftWarehouseDust", new Vector3(-16.0f, 3.2f, 0f), new Vector3(12f, 4.5f, 24f), dustParticleMat);
+            CreateGeneratorSmokeVFX(vfxFolder, "VFX_SubstationExhaust_1", new Vector3(48.0f, 2.8f, 22.0f), smokeParticleMat);
+            CreateGeneratorSmokeVFX(vfxFolder, "VFX_SubstationExhaust_2", new Vector3(54.0f, 2.8f, 28.0f), smokeParticleMat);
+
+            CreateDustMotesVFX(vfxFolder, "VFX_CentralAlleyDust", new Vector3(1.0f, 3.2f, 0f), new Vector3(10f, 4.5f, 26f), dustParticleMat);
+            CreateDustMotesVFX(vfxFolder, "VFX_LeftWarehouseDust", new Vector3(-16.0f, 3.2f, 0f), new Vector3(12f, 4.5f, 26f), dustParticleMat);
+            CreateDustMotesVFX(vfxFolder, "VFX_RightWarehouseDust", new Vector3(17.0f, 3.2f, 0f), new Vector3(12f, 4.5f, 26f), dustParticleMat);
             CreateSparksVFX(vfxFolder, "VFX_SubstationSparks", new Vector3(52.0f, 2.2f, 25.0f), sparkParticleMat);
             CreateSparksVFX(vfxFolder, "VFX_WatchtowerSparks", new Vector3(8.5f, 12.4f, 16.0f), sparkParticleMat);
+
+            // Volumetric Watchtower Searchlight & Warehouse Skylight Shafts
+            CreateVolumetricLightBeam(vfxFolder, "VFX_WatchtowerSearchlightBeam", new Vector3(8.1f, 12.55f, 16.2f), Quaternion.Euler(40f, -158f, 0f), 1.8f, 16f, beamMat);
+            CreateVolumetricLightBeam(vfxFolder, "VFX_LeftWhSkylightShaft_1", new Vector3(-16.0f, 7.6f, -6.0f), Quaternion.Euler(36f, -128f, 0f), 2.1f, 9.5f, beamMat);
+            CreateVolumetricLightBeam(vfxFolder, "VFX_LeftWhSkylightShaft_2", new Vector3(-16.0f, 7.6f, 6.0f), Quaternion.Euler(36f, -128f, 0f), 2.1f, 9.5f, beamMat);
+            CreateVolumetricLightBeam(vfxFolder, "VFX_RightWhSkylightShaft_1", new Vector3(17.0f, 7.6f, 2.0f), Quaternion.Euler(36f, -128f, 0f), 2.0f, 9.5f, beamMat);
 
             // 9. Post-Processing Global Volume (ACES, Bloom, Cold Abandoned Color Grading, Vignette)
             Transform atmoFolder = GetOrCreateFolder(folders, mapRoot.transform, "FPSMap/Atmosphere");
@@ -817,6 +919,62 @@ namespace AbandonedFPSMap.Editor
             psr.sharedMaterial = mat;
         }
 
+        private static void CreateGeneratorSmokeVFX(Transform parent, string name, Vector3 pos, Material mat)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = pos;
+
+            ParticleSystem ps = go.AddComponent<ParticleSystem>();
+            var main = ps.main;
+            main.loop = true;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(6f, 10f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.8f, 1.8f);
+            main.startSize = new ParticleSystem.MinMaxCurve(1.4f, 4.2f);
+            main.startColor = new Color(0.55f, 0.57f, 0.60f, 0.20f);
+            main.maxParticles = 40;
+            main.prewarm = true;
+
+            var emission = ps.emission;
+            emission.rateOverTime = 4.5f;
+
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 16f;
+            shape.radius = 0.35f;
+            shape.rotation = new Vector3(-90f, 0f, 0f);
+
+            var sizeLife = ps.sizeOverLifetime;
+            sizeLife.enabled = true;
+            sizeLife.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.35f), new Keyframe(1f, 1.4f)));
+
+            var psr = go.GetComponent<ParticleSystemRenderer>();
+            psr.sharedMaterial = mat;
+        }
+
+        private static void CreateVolumetricLightBeam(Transform parent, string name, Vector3 origin, Quaternion dirRot, float radius, float length, Material beamMat)
+        {
+            GameObject pivot = new GameObject(name);
+            pivot.transform.SetParent(parent, false);
+            pivot.transform.localPosition = origin;
+            pivot.transform.localRotation = dirRot;
+
+            GameObject beam = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            beam.name = "BeamMesh";
+            var col = beam.GetComponent<Collider>();
+            if (col != null) UnityEngine.Object.DestroyImmediate(col);
+
+            beam.transform.SetParent(pivot.transform, false);
+            beam.transform.localPosition = new Vector3(0f, 0f, length * 0.5f);
+            beam.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            beam.transform.localScale = new Vector3(radius, length * 0.5f, radius);
+
+            var mr = beam.GetComponent<MeshRenderer>();
+            mr.sharedMaterial = beamMat;
+            mr.shadowCastingMode = ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+        }
+
         private static void CreatePostProcessVolume(Transform parent)
         {
             string profPath = $"{SettingsAssetPath}/AbandonedFactory_VolumeProfile.asset";
@@ -832,17 +990,17 @@ namespace AbandonedFPSMap.Editor
             tonemap.mode.Override(TonemappingMode.ACES);
 
             var bloom = profile.Add<Bloom>(true);
-            bloom.threshold.Override(1.05f);
-            bloom.intensity.Override(0.42f);
-            bloom.scatter.Override(0.65f);
+            bloom.threshold.Override(0.95f);
+            bloom.intensity.Override(0.52f);
+            bloom.scatter.Override(0.70f);
 
             var colorAdj = profile.Add<ColorAdjustments>(true);
-            colorAdj.postExposure.Override(0.05f);
-            colorAdj.contrast.Override(10f);
-            colorAdj.saturation.Override(-10f);
+            colorAdj.postExposure.Override(0.14f);
+            colorAdj.contrast.Override(14f);
+            colorAdj.saturation.Override(-6f);
 
             var vignette = profile.Add<Vignette>(true);
-            vignette.intensity.Override(0.24f);
+            vignette.intensity.Override(0.22f);
             vignette.smoothness.Override(0.45f);
 
             EditorUtility.SetDirty(profile);
